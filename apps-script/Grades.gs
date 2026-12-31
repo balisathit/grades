@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2569-12-31f', TZ = 'Asia/Bangkok';
+const VER = '2569-12-31g', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -214,7 +214,17 @@ function lvl_(cls) { return /^ม\.[1-3]/.test(cls) ? 'L' : 'U'; }
 function real_(g) { return g.some(x => val_(x.g) !== ''); }
 function group_(rows) {                                                              // รวมแถวเป็นรายรูปด้วยรหัส เรียงตามปี/เทอม
   const m = {}; (rows || rows_(DB)).forEach(r => { if (!/^\d{8}$/.test(r[C.SID])) return; (m[r[C.SID]] = m[r[C.SID]] || []).push({ r, g: parse_(r) }); });
-  unsent_(m); Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
+  split_(m); unsent_(m); Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
+}
+/* รหัสเดียวกัน เทอมเดียวกัน แต่คนละชื่อ = สองคนใช้รหัสเดียว → แยกเป็นคนละรายการ (รหัส, รหัส~2, …) ไม่ให้ใครหายจากห้อง
+ * คนที่มีประวัติเก่าสุดได้รหัสเปล่า · แยกตอนแสดงผลเท่านั้น ไม่แก้ชีต */
+function split_(m) {
+  Object.keys(m).forEach(sid => {
+    const L = m[sid], at = x => x.r[C.Y] + x.r[C.T], P = [];
+    if (!L.some((a, i) => L.some((b, j) => j > i && at(a) === at(b) && !same_(nm_(a.r), nm_(b.r))))) return;
+    L.slice().sort((a, b) => at(a) + a.r[C.ID] < at(b) + b.r[C.ID] ? -1 : 1).forEach(x => { const q = P.filter(z => same_(nm_(z[0].r), nm_(x.r)))[0]; if (q) q.push(x); else P.push([x]); });
+    P.forEach((q, i) => { q.dup = true; m[i ? sid + '~' + (i + 1) : sid] = q; });
+  });
 }
 /* ห้อง+เทอมที่ยังไม่มีใครได้เกรดเลย และยังมีคนที่ว่างทั้งแถว = ยังไม่อัปโหลดผลเทอมนั้น
  * ร/มส ที่ติดมากับโครงแถว (ไฟล์ พ.ย. 2569) ไม่ใช่ผลจริง → ถือว่าว่างตอนแสดงผล ไม่แก้ชีต */
@@ -229,7 +239,7 @@ function park_(L) {
   L.forEach(x => { x.full = x.g.length > 0 && x.g.every(o => ['ร', 'มส'].indexOf(val_(o.g)) >= 0); });
   for (let i = L.length - 1; i >= 0; i--) { if (!real_(L[i].g)) continue; if (!L[i].full) break; L[i].park = true; }
 }
-function dup_(L) { const z = last_(L), k = {}; return L.some(x => { const q = x.r[C.Y] + x.r[C.T], d = real_(x.g) && k[q]; if (real_(x.g)) k[q] = 1; return d || !same_(nm_(x.r), nm_(z)); }); }
+function dup_(L) { if (L.dup) return true; const z = last_(L), k = {}; return L.some(x => { const q = x.r[C.Y] + x.r[C.T], d = real_(x.g) && k[q]; if (real_(x.g)) k[q] = 1; return d || !same_(nm_(x.r), nm_(z)); }); }
 const PARK_G = { v: '', w: 'พักการเรียน' };
 function acc_(L, lv) { const a = L.filter(x => lvl_(x.r[C.CLS]) === lv), b = a.filter(x => !x.park); return b.some(x => real_(x.g)) || !a.some(x => x.park) ? gpa_(b.map(x => x.g)) : PARK_G; }
 function last_(L) { const a = L.filter(x => real_(x.g)); return (a.length ? a : L).slice(-1)[0].r; }
@@ -245,7 +255,7 @@ function boot_(p, me) {
   return { ver: VER, me, live: live_(), sync: prop_('SYNC_AT'), syncErr: me.editor ? prop_('SYNC_ERR') : '', list };
 }
 function student_(p, me) {
-  const sid = String(p.sid || ''); if (!/^\d{8}$/.test(sid)) throw new Error('รหัสนักเรียนไม่ถูกต้อง');
+  const sid = String(p.sid || ''); if (!/^\d{8}(~\d)?$/.test(sid)) throw new Error('รหัสนักเรียนไม่ถูกต้อง');
   const L = group_()[sid]; if (!L) throw new Error('ไม่พบรหัสนี้');
   add_(LOGV, [[now_(), me.name, p.print ? 'พิมพ์ผลการเรียน' : 'เปิดดูเกรด', sid]]);
   const z = last_(L), q = k => { const a = L.filter(x => lvl_(x.r[C.CLS]) === k); return a.length ? acc_(L, k) : null; };
