@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2569-12-31c', TZ = 'Asia/Bangkok';
+const VER = '2569-12-31d', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -214,16 +214,25 @@ function lvl_(cls) { return /^ม\.[1-3]/.test(cls) ? 'L' : 'U'; }
 function real_(g) { return g.some(x => val_(x.g) !== ''); }
 function group_() {                                                              // รวมแถวเป็นรายรูปด้วยรหัส เรียงตามปี/เทอม
   const m = {}; rows_(DB).forEach(r => { if (!/^\d{8}$/.test(r[C.SID])) return; (m[r[C.SID]] = m[r[C.SID]] || []).push({ r, g: parse_(r) }); });
-  Object.keys(m).forEach(k => m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1)); return m;
+  Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
 }
+/* ติด ร/มส ครบทุกวิชาทั้งเทอม (ผู้ใช้ตัดสิน 31 ธ.ค. 2569: สันนิษฐานว่าพักการเรียน)
+ * ต่อเนื่องถึงเทอมล่าสุด = พัก (park) ไม่นับเป็นวิชาค้างและไม่คิดในเฉลี่ยสะสม · ติดทั้งเทอมแล้วกลับมาเรียนต่อ = full ยังนับว่าค้าง เพราะต้องแก้จริง */
+function park_(L) {
+  L.forEach(x => { x.full = x.g.length > 0 && x.g.every(o => ['ร', 'มส'].indexOf(val_(o.g)) >= 0); });
+  for (let i = L.length - 1; i >= 0; i--) { if (!real_(L[i].g)) continue; if (!L[i].full) break; L[i].park = true; }
+}
+function dup_(L) { const z = last_(L), k = {}; return L.some(x => { const q = x.r[C.Y] + x.r[C.T], d = real_(x.g) && k[q]; if (real_(x.g)) k[q] = 1; return d || !same_(nm_(x.r), nm_(z)); }); }
+const PARK_G = { v: '', w: 'พักการเรียน' };
+function acc_(L, lv) { const a = L.filter(x => lvl_(x.r[C.CLS]) === lv), b = a.filter(x => !x.park); return b.some(x => real_(x.g)) || !a.some(x => x.park) ? gpa_(b.map(x => x.g)) : PARK_G; }
 function last_(L) { const a = L.filter(x => real_(x.g)); return (a.length ? a : L).slice(-1)[0].r; }
-/* รายชื่อ + สรุปรายเทอม (ไม่ส่งเกรดรายวิชา) · t: [ปี, เทอม, ห้อง, GPA, จำนวน ร, 0, มส] เฉพาะเทอมที่มีเกรดแล้ว */
+/* รายชื่อ + สรุปรายเทอม (ไม่ส่งเกรดรายวิชา) · t: [ปี, เทอม, ห้อง, GPA, จำนวน ร, 0, มส, 2 = พัก / 1 = ติดทั้งเทอมแต่กลับมาเรียน] เฉพาะเทอมที่มีเกรดแล้ว · k: ตอนนี้พัก · d: รหัสซ้ำ/ชื่อไม่ตรงกัน */
 function boot_(p, me) {
   const m = group_(), c = CacheService.getScriptCache(), k = 'in:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, me.name, Utilities.Charset.UTF_8));
   if (!c.get(k)) { add_(LOGV, [[now_(), me.name, 'เข้าใช้ระบบ', '']]); c.put(k, '1', 21600); }
   const list = Object.keys(m).map(sid => {
-    const L = m[sid], z = last_(L), cnt = (g, v) => g.filter(x => val_(x.g) === v).length, G = q => gpa_(L.filter(x => lvl_(x.r[C.CLS]) === q).map(x => x.g)), lv = lvl_(z[C.CLS]), now = G(lv);
-    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, t: L.filter(x => real_(x.g)).map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส')]) };
+    const L = m[sid], z = last_(L), cnt = (g, v) => g.filter(x => val_(x.g) === v).length, now = acc_(L, lvl_(z[C.CLS])), on = L.filter(x => real_(x.g));
+    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, k: on.length && on[on.length - 1].park ? 1 : 0, d: dup_(L) ? 1 : 0, t: on.map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส'), x.park ? 2 : x.full ? 1 : 0]) };
   });
   return { ver: VER, me, live: live_(), sync: prop_('SYNC_AT'), syncErr: me.editor ? prop_('SYNC_ERR') : '', list };
 }
@@ -231,21 +240,22 @@ function student_(p, me) {
   const sid = String(p.sid || ''); if (!/^\d{8}$/.test(sid)) throw new Error('รหัสนักเรียนไม่ถูกต้อง');
   const L = group_()[sid]; if (!L) throw new Error('ไม่พบรหัสนี้');
   add_(LOGV, [[now_(), me.name, p.print ? 'พิมพ์ผลการเรียน' : 'เปิดดูเกรด', sid]]);
-  const z = last_(L), q = k => { const a = L.filter(x => lvl_(x.r[C.CLS]) === k); return a.length ? gpa_(a.map(x => x.g)) : null; };
+  const z = last_(L), q = k => { const a = L.filter(x => lvl_(x.r[C.CLS]) === k); return a.length ? acc_(L, k) : null; };
   return { sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], L: q('L'), U: q('U'),
-           rows: L.filter(x => real_(x.g)).map(x => ({ id: x.r[C.ID], n: nm_(x.r), cls: x.r[C.CLS], y: x.r[C.Y], t: x.r[C.T], gpa: gpa_([x.g]), other: !same_(nm_(x.r), nm_(z)), g: x.g.map(o => ({ s: key_(o.s), c: Number(o.c) || 0, g: val_(o.g), o: 'g_orig' in o ? val_(o.g_orig) : null })) })) };
+           rows: L.filter(x => real_(x.g)).map(x => ({ id: x.r[C.ID], n: nm_(x.r), cls: x.r[C.CLS], y: x.r[C.Y], t: x.r[C.T], gpa: x.park ? PARK_G : gpa_([x.g]), park: !!x.park, full: !!x.full, other: !same_(nm_(x.r), nm_(z)), g: x.g.map(o => ({ s: key_(o.s), c: Number(o.c) || 0, g: val_(o.g), o: 'g_orig' in o ? val_(o.g_orig) : null })) })) };
 }
 /* รายงานติดตาม: ผู้ที่เรียนชั้นนั้นในปีนั้น และวิชาที่ยังค้างทุกเทอมที่ผ่านมา */
 function track_(p, me) {
   const lv = String(p.lv || ''), y = String(p.y || ''); if (!/^ม\.[1-6]$/.test(lv) || !/^25\d\d$/.test(y)) throw new Error('เลือกชั้นและปีก่อน');
-  const m = group_(), out = []; let all = 0;
+  const m = group_(), out = [], off = []; let all = 0;
   Object.keys(m).forEach(sid => {
     const L = m[sid], here = L.filter(x => x.r[C.Y] === y && x.r[C.CLS].indexOf(lv + '/') === 0); if (!here.length) return; all++;
-    const s = []; L.forEach(x => x.g.forEach(o => { if (real_(x.g) && x.r[C.Y] <= y && BADG.indexOf(val_(o.g)) >= 0) s.push([x.r[C.Y], x.r[C.T], x.r[C.CLS], key_(o.s), Number(o.c) || 0, val_(o.g)]); }));
-    if (s.length) { const z = here.slice(-1)[0].r; out.push({ i: sid, n: nm_(z), c: z[C.CLS], s }); }
+    const s = [], z = here.slice(-1)[0].r, pk = L.filter(x => x.park && x.r[C.Y] <= y); if (pk.length) off.push({ i: sid, n: nm_(z), c: z[C.CLS], from: pk[0].r[C.T] + '/' + pk[0].r[C.Y] });
+    L.forEach(x => x.g.forEach(o => { if (!x.park && real_(x.g) && x.r[C.Y] <= y && BADG.indexOf(val_(o.g)) >= 0) s.push([x.r[C.Y], x.r[C.T], x.r[C.CLS], key_(o.s), Number(o.c) || 0, val_(o.g)]); }));
+    if (s.length) out.push({ i: sid, n: nm_(z), c: z[C.CLS], s, k: pk.length ? 1 : 0 });
   });
   add_(LOGV, [[now_(), me.name, 'รายงานติดตาม ' + lv + ' ปี ' + y, '']]);
-  return { lv, y, all, list: out.sort((a, b) => a.c === b.c ? (a.i < b.i ? -1 : 1) : a.c < b.c ? -1 : 1) };
+  return { lv, y, all, off, list: out.sort((a, b) => a.c === b.c ? (a.i < b.i ? -1 : 1) : a.c < b.c ? -1 : 1) };
 }
 function logs_(p) {
   const L = p.k === 'view' ? rows_(LOGV).map(r => [r[0], r[1], r[2], r[3], '']) : p.k === 'old' ? (() => { const s = ss_().getSheetByName('EditLogs'), n = s ? s.getLastRow() : 0; return n < 2 ? [] : s.getRange(2, 1, n - 1, 4).getValues().map(r => r.map(str_)).filter(r => r[1] !== 'SYSTEM').map(r => [r[0], 'เว็บเดิม', 'แก้เกรด', r[1], r[3]]); })() : rows_(LOGE).map(r => r.slice(0, 5));

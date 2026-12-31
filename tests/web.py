@@ -8,6 +8,7 @@ seed = '''
 const F=['สามเณรกล้า','สามเณรขวัญ','สามเณรคำ','พระจันทร์','สามเณรชัย','สามเณรดี'],N=['ใจดี','มีสุข','รักเรียน','กล้าหาญ','ยิ้มแย้ม','ทองดี'],SB=['ท','ค','ว','ส','อ','พ','ศ','ง','บ'],O=[['RecordID','FileID','StudentID','FirstName','LastName','Class','Year','Term','GradesJSON','HasIssue']];
 const V=['4','3.5','3','2.5','2','1.5','1'];let id=0;for(let i=0;i<54;i++){const lv=i%6+1,rm=i%9<5?1:2;for(let k=0;k<Math.min(lv,3)+(lv>3?lv-3:0);k++){const y=2569-k,l=lv-k;if(l<1)break;for(const t of [1,2]){const blank=y===2569&&t===2;const g=SB.map((s,j)=>({s:' '+s+' '+(l<4?2:3)+((l-1)%3+1)+'10'+t,c:j%3?1:1.5,g:blank?'':(i*7+j*3+k+t)%23===0?'ร':V[(i+j*2+k)%7]}));if(i%8===0&&k===0&&t===1)Object.assign(g[1],{g:'2',g_orig:'ร'});O.push(['r'+id++,'f',String(66000001+i),F[i%6],N[(i>>1)%6]+'ที่'+(i+1),'ม.'+l+'/'+rm,String(y),String(t),JSON.stringify(g),'No']);}}}
 const U={a:{key:'1',name:'พระแอดมิน ทดสอบ',role:'admin'},b:{key:'2',name:'นางวิชาการ ใจงาม',role:'teacher'},c:{key:'3',name:'นายครู ทั่วไป',role:'teacher'}};
+if(window.PARK){const up=(id,y,t,v)=>O.forEach(r=>{if(r[2]==id&&r[6]==y&&r[7]==t)r[8]=JSON.stringify(JSON.parse(r[8]).map(q=>({...q,g:v})))});for(const t of [1,2]){up('66000004',2569,t,'มส');up('66000013',2569,t,'ร')}const z=O.find(r=>r[2]=='66000010'&&r[6]==2569&&r[7]==1).slice();z[0]='dup';z[3]='พระต่างองค์';z[5]='ม.1/1';O.push(z)}
 const old={GradesDB:O,EditLogs:[['Timestamp','StudentID','StudentName','LogDetail'],['2026-05-26 10:00:00','66000001','x','เทอม 1/2568 เปลี่ยน']],UploadedFiles:[['FileID','FileName','Class','Year','UploadDate']],mod:1};
 const g=makeGas({'สิทธิ์':[['ชื่อ',''],['นางวิชาการ ใจงาม','']]},p=>({ok:true,me:U[p.sess[0]]||null}),old);'''
 shim = '<script>' + rd('mock.js') + '{' + seed + 'const A=loadGas(' + js(rd('../apps-script/Grades.gs')) + ''',g.env);A.setup();window.G=g;window.print=()=>{window.P=(window.P||0)+1};
@@ -59,6 +60,16 @@ with sync_playwright() as p:
     pg.click('[data-v2=table]'); pg.wait_for_selector('.tt tbody tr'); shot(pg, 'd-table'); ok('สลับเป็นแบบทั้งห้อง', pg.locator('.sp').count() == 0 and pg.locator('.tt tbody tr').count() == 40 and not wide(pg)); pg.click('[data-o=g]'); v = pg.evaluate("[...document.querySelectorAll('.tt .gp')].slice(0,5).map(x=>+x.textContent)"); ok('กดหัวคอลัมน์แล้วเรียง', v == sorted(v, reverse=True), v)
     pg.click('.tt tbody tr >> nth=1'); pg.wait_for_selector('dialog .tc'); shot(pg, 'd-dialog'); ok('กดแถวเปิดผลการเรียน', pg.evaluate("dlg.open && dlg.scrollWidth<=dlg.clientWidth")); pg.click('[data-x0]'); pg.click('#pl'); pg.wait_for_timeout(120); ok('พิมพ์รายชื่อ ครบทุกคน', pg.evaluate("document.querySelectorAll('#paper tr').length") == 55, pg.evaluate("document.querySelectorAll('#paper tr').length"))
     pg.reload(); pg.wait_for_selector('.tt tbody tr'); ok('จำแบบที่เลือกไว้', True)
+    ws = []
+    for c0 in ('', 'ม.1', 'ม.2/1', 'ม.3', 'ม.6'):
+        pg.select_option('#fc', c0); pg.wait_for_timeout(80); ws.append(pg.evaluate("[...document.querySelectorAll('.tt th')].map(x=>Math.round(x.getBoundingClientRect().left)).join()+'|'+[...document.querySelectorAll('.tt th.vb')].slice(0,6).map(x=>x.textContent).join()"))
+    ok('เปลี่ยนห้องแล้วคอลัมน์อยู่ที่เดิมทุกช่อง', len(set(ws)) == 1, ws); pg.select_option('#fc', '')
+    # พักการเรียน + รหัสซ้ำ
+    for w in (1366, 1536):
+        q = page('b', w, 864); q.add_init_script("window.PARK=1;localStorage.setItem('gr_view','table')"); q.reload(); q.wait_for_selector('.tt tbody tr'); q.select_option('#fc', 'ม.4'); q.wait_for_timeout(120); cut0 = q.evaluate("[...document.querySelectorAll('.tt td:not(.l)')].filter(x=>x.scrollWidth>x.clientWidth).length"); q.select_option('#fc', 'ม.5'); q.wait_for_timeout(80); cut0 += q.evaluate("[...document.querySelectorAll('.tt th')].filter(x=>x.scrollWidth>x.clientWidth).length"); q.select_option('#fc', 'ม.4'); q.wait_for_timeout(80); shot(q, f'd-park-{w}')
+        cut = q.evaluate("[...document.querySelectorAll('.tt th,.tt td,.tt .tag')].filter(x=>{const c=x.closest('th,td');return c.scrollWidth>c.clientWidth+1}).map(x=>x.textContent)")
+        ok(f'{w}px ป้ายพัก รหัสซ้ำ และหัวตารางไม่โดนตัด', q.locator('tr.pk').count() == 1 and q.locator('.tt .tag.y').count() == 1 and not cut and not cut0 and not wide(q) and not q.err, (cut, cut0, q.err))
+    q.click('tr.pk'); q.wait_for_selector('dialog .tc'); shot(q, 'd-park-dlg'); ok('หน้าผู้พัก มีข้อความบอก', 'สันนิษฐานว่าพักการเรียนตั้งแต่เทอม 1/2569' in q.inner_text('dialog')); q.context.close()
     for z in ('dash', 'track', 'imp', 'adm'):
         pg.click(f'#tabs [data-go={z}]'); pg.wait_for_timeout(250)
         if z == 'track': pg.click('#tg'); pg.wait_for_selector('.tt')
