@@ -1,6 +1,6 @@
 /* ระบบผลการเรียน โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่ — เซิร์ฟเวอร์ (Google Apps Script)
  * หน้าเว็บ: GitHub Pages · ทุกคำขอตรวจสิทธิ์ที่นี่ · ล็อกอินร่วมกับระบบลงเวลา NFC
- * ติดตั้ง: 1) โปรเจกต์ Apps Script ใหม่ (บัญชี k.phetsamai) วางไฟล์นี้  2) เลือก setup → Run → อนุญาตสิทธิ์  3) Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → เอาลิงก์ /exec ใส่ในหน้าเว็บ
+ * ติดตั้ง: 1) เปิดชีต → ส่วนขยาย → Apps Script (บัญชี k.phetsamai) วางไฟล์นี้  2) เลือก setup → Run → อนุญาตสิทธิ์  3) Deploy → New deployment → Web app · Execute as: Me · Who has access: Anyone → เอาลิงก์ /exec ใส่ในหน้าเว็บ
  * สิทธิ์: แอดมิน NFC = ทุกอย่าง · ชื่อในแท็บ "สิทธิ์" = นำเข้า/แก้เกรด · ครูที่ล็อกอินแล้ว = ดูได้ทุกห้อง (บันทึก Log การดู)
  *
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
@@ -173,7 +173,9 @@ function reset_(p, me) {
   });
 }
 /* วันเปิดใช้จริง: 1) ปิดเว็บเดิมก่อน  2) Run goLive ในหน้า Apps Script → ล้างผลทดสอบ ดึงข้อมูลล่าสุด ตรวจว่าตรงทุกแถว แล้วเลิกดึงถาวร */
-function goLive() {
+function goLive() {                                                             // ต้อง Run 2 ครั้งภายใน 10 นาที กันกดพลาด
+  if (live_()) throw new Error('เปิดใช้จริงไปแล้ว');
+  if (Date.now() - Number(prop_('LIVE_ASK') || 0) > 600000) { setP_('LIVE_ASK', Date.now()); Logger.log('ยังไม่ได้เปิดใช้จริง · ถ้าปิดเว็บเดิมแล้วและแน่ใจ ให้ Run goLive อีกครั้งภายใน 10 นาที'); return; }
   const r = reset_({}, { name: 'เปิดใช้จริง' }); setP_('MODE', 'live'); noTrig_(['mirrorTick']); backup_('วันเปิดใช้จริง');
   Logger.log('เปิดใช้จริงแล้ว · ' + r.rows + ' แถว ตรงกับชีตเดิมทุกแถว · จากนี้เว็บใหม่เป็นตัวจริง ห้ามแก้ในเว็บเดิม');
 }
