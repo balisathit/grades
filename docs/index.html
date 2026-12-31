@@ -105,8 +105,8 @@ dialog{width:min(860px,calc(100vw - 24px))}.big b.sm{font-size:21px}.g2>.big:onl
 <nav class="bnav" id="bnav" aria-label="เมนู"></nav>
 <dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
 <script>{
-const API = '';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
-const NFC = '/nfc-attendance/', VER = '2569-12-31a';
+const API = 'https://script.google.com/macros/s/AKfycbwrWokIGcWMkoQme9i7-CrWXFOguK5IIoVTPJTCGflNbZgU5QhKXG8zMwkw2oRUcmhqQw/exec';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
+const NFC = '/nfc-attendance/', VER = '2569-12-31b';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
