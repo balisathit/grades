@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2569-12-31g', TZ = 'Asia/Bangkok';
+const VER = '2570-01-01a', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -89,7 +89,10 @@ function str_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-
 function now_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'); }
 function txt_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u200b-\u200d\ufeff]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 200); }
 function safe_(v) { return typeof v === 'string' && v[0] === '=' ? "'" + v : v; }      // ช่องเป็นข้อความล้วน (@) กันเฉพาะสูตร · นามสกุล "-" ต้องคงเดิม
-function nm_(r) { return (r[C.FN] + ' ' + (r[C.LN].trim() === '-' ? '' : r[C.LN])).trim(); }
+function ln_(v) { v = String(v || '').trim(); return /^([-–.\s]*|\(?ไม่มี(ชื่อ|นาม)?สกุล\)?)$/.test(v) ? '' : v; }   // "-" / "ไม่มีชื่อสกุล" = ไม่มีนามสกุล
+function nm_(r) { return (r[C.FN].trim() + ' ' + ln_(r[C.LN])).trim(); }
+/* คนเดียวกันไหม: ชื่อคล้ายกันทั้งชื่อ หรือชื่อตัวตรงกันโดยมีแถวหนึ่งยังไม่มีนามสกุล (เติมทีหลังเป็นเรื่องปกติ) */
+function samep_(a, b) { return same_(nm_(a), nm_(b)) || (norm_(a[C.FN]) !== '' && norm_(a[C.FN]) === norm_(b[C.FN]) && (!ln_(a[C.LN]) || !ln_(b[C.LN]))); }
 function lock_(fn) { const l = LockService.getScriptLock(); l.waitLock(30000); try { return fn(); } finally { SpreadsheetApp.flush(); l.releaseLock(); } }
 function norm_(s) { return String(s || '').replace(/[\s\u200b-\u200d\ufeff]/g, '').replace(/\u0E4D\u0E32/g, '\u0E33').replace(/^(นางสาว|น\.ส\.|นาง|นาย)/, ''); }
 function add_(n, list) { if (!list.length) return; const s = sh_(n), k = s.getLastRow() + 1; if (k + list.length > s.getMaxRows()) s.insertRowsAfter(s.getMaxRows(), list.length + 200); s.getRange(k, 1, list.length, list[0].length).setNumberFormat('@').setValues(list.map(r => r.map(safe_))); }
@@ -221,8 +224,8 @@ function group_(rows) {                                                         
 function split_(m) {
   Object.keys(m).forEach(sid => {
     const L = m[sid], at = x => x.r[C.Y] + x.r[C.T], P = [];
-    if (!L.some((a, i) => L.some((b, j) => j > i && at(a) === at(b) && !same_(nm_(a.r), nm_(b.r))))) return;
-    L.slice().sort((a, b) => at(a) + a.r[C.ID] < at(b) + b.r[C.ID] ? -1 : 1).forEach(x => { const q = P.filter(z => same_(nm_(z[0].r), nm_(x.r)))[0]; if (q) q.push(x); else P.push([x]); });
+    if (!L.some((a, i) => L.some((b, j) => j > i && at(a) === at(b) && !samep_(a.r, b.r)))) return;
+    L.slice().sort((a, b) => at(a) + a.r[C.ID] < at(b) + b.r[C.ID] ? -1 : 1).forEach(x => { const q = P.filter(z => z.some(w => samep_(w.r, x.r)))[0]; if (q) q.push(x); else P.push([x]); });
     P.forEach((q, i) => { q.dup = true; m[i ? sid + '~' + (i + 1) : sid] = q; });
   });
 }
@@ -239,7 +242,8 @@ function park_(L) {
   L.forEach(x => { x.full = x.g.length > 0 && x.g.every(o => ['ร', 'มส'].indexOf(val_(o.g)) >= 0); });
   for (let i = L.length - 1; i >= 0; i--) { if (!real_(L[i].g)) continue; if (!L[i].full) break; L[i].park = true; }
 }
-function dup_(L) { if (L.dup) return true; const z = last_(L), k = {}; return L.some(x => { const q = x.r[C.Y] + x.r[C.T], d = real_(x.g) && k[q]; if (real_(x.g)) k[q] = 1; return d || !same_(nm_(x.r), nm_(z)); }); }
+/* 1 = รหัสเดียวหลายแถวในเทอมเดียวกัน · 2 = ปีก่อนๆ เป็นคนละชื่อ (อาจเปลี่ยนชื่อ หรือกรอกรหัสผิด) */
+function dup_(L) { if (L.dup) return 1; const z = last_(L), k = {}, on = L.filter(x => real_(x.g)); if (on.some(x => { const q = x.r[C.Y] + x.r[C.T], d = k[q]; k[q] = 1; return d; })) return 1; return on.some(x => !samep_(x.r, z)) ? 2 : 0; }
 const PARK_G = { v: '', w: 'พักการเรียน' };
 function acc_(L, lv) { const a = L.filter(x => lvl_(x.r[C.CLS]) === lv), b = a.filter(x => !x.park); return b.some(x => real_(x.g)) || !a.some(x => x.park) ? gpa_(b.map(x => x.g)) : PARK_G; }
 function last_(L) { const a = L.filter(x => real_(x.g)); return (a.length ? a : L).slice(-1)[0].r; }
@@ -250,7 +254,7 @@ function boot_(p, me) {
   if (!c.get(k)) { add_(LOGV, [[now_(), me.name, 'เข้าใช้ระบบ', '']]); c.put(k, '1', 21600); }
   const list = Object.keys(m).map(sid => {
     const L = m[sid], z = last_(L), cnt = (g, v) => g.filter(x => val_(x.g) === v).length, now = acc_(L, lvl_(z[C.CLS])), on = L.filter(x => real_(x.g));
-    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, k: on.length && on[on.length - 1].park ? 1 : 0, d: dup_(L) ? 1 : 0, t: on.map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส'), x.park ? 2 : x.full ? 1 : 0, x.g.filter(fixed_).length]) };
+    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, k: on.length && on[on.length - 1].park ? 1 : 0, d: dup_(L), t: on.map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส'), x.park ? 2 : x.full ? 1 : 0, x.g.filter(fixed_).length]) };
   });
   return { ver: VER, me, live: live_(), sync: prop_('SYNC_AT'), syncErr: me.editor ? prop_('SYNC_ERR') : '', list };
 }
@@ -260,7 +264,7 @@ function student_(p, me) {
   add_(LOGV, [[now_(), me.name, p.print ? 'พิมพ์ผลการเรียน' : 'เปิดดูเกรด', sid]]);
   const z = last_(L), q = k => { const a = L.filter(x => lvl_(x.r[C.CLS]) === k); return a.length ? acc_(L, k) : null; };
   return { sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], L: q('L'), U: q('U'),
-           rows: L.filter(x => real_(x.g)).map(x => ({ id: x.r[C.ID], n: nm_(x.r), cls: x.r[C.CLS], y: x.r[C.Y], t: x.r[C.T], gpa: x.park ? PARK_G : gpa_([x.g]), park: !!x.park, full: !!x.full, other: !same_(nm_(x.r), nm_(z)), g: x.g.map(o => ({ s: key_(o.s), c: Number(o.c) || 0, g: val_(o.g), o: 'g_orig' in o ? val_(o.g_orig) : null })) })) };
+           rows: L.filter(x => real_(x.g)).map(x => ({ id: x.r[C.ID], n: nm_(x.r), cls: x.r[C.CLS], y: x.r[C.Y], t: x.r[C.T], gpa: x.park ? PARK_G : gpa_([x.g]), park: !!x.park, full: !!x.full, other: !samep_(x.r, z), g: x.g.map(o => ({ s: key_(o.s), c: Number(o.c) || 0, g: val_(o.g), o: 'g_orig' in o ? val_(o.g_orig) : null })) })) };
 }
 /* รายงานติดตาม: ผู้ที่เรียนชั้นนั้นในปีนั้น และวิชาที่ยังค้างทุกเทอมที่ผ่านมา */
 function track_(p, me) {
@@ -328,7 +332,7 @@ function diff_(T, all) {
   T.forEach(t => {
     const seen = {};
     t.rows.forEach(x => {
-      const sid = String(x.sid || '').trim(), name = (txt_(x.fn, 80) + ' ' + txt_(x.ln, 80)).replace(/ -$/, ''), at = 'เทอม ' + t.t + ' ลำดับ ' + txt_(x.no, 5);
+      const sid = String(x.sid || '').trim(), who = []; who[C.FN] = txt_(x.fn, 80); who[C.LN] = txt_(x.ln, 80); const name = nm_(who), at = 'เทอม ' + t.t + ' ลำดับ ' + txt_(x.no, 5);
       if (!name.trim() && !/^\d{8}$/.test(sid)) return;
       if (!/^\d{8}$/.test(sid)) { stop.push({ at, name, why: 'ไม่มีรหัสประจำตัว หรือรหัสไม่ครบ 8 หลัก' }); return; }
       if (seen[sid]) { stop.push({ at, name, sid, why: 'รหัสซ้ำกันในไฟล์' }); return; } seen[sid] = 1;
@@ -336,14 +340,14 @@ function diff_(T, all) {
       const odd = g.filter(c => !okG_(c.g)); if (odd.length) { stop.push({ at, name, sid, why: 'เกรดผิดรูปแบบ: ' + odd.map(c => c.s + ' = "' + txt_(c.g, 10) + '"').join(', ') }); return; }
       n.cells += g.length; const has = g.some(c => c.g !== '');
       let hit = ix[sid + '|' + t.y + '|' + t.t] || [];
-      if (hit.length > 1) { const h = hit.filter(i => all[i][C.CLS] === t.cls && same_(nm_(all[i]), name)); if (h.length !== 1) { stop.push({ at, name, sid, why: 'ในระบบมีรหัสนี้มากกว่าหนึ่งแถวในเทอมเดียวกัน ต้องแก้ทะเบียนก่อน' }); return; } hit = h; }
+      if (hit.length > 1) { const h = hit.filter(i => all[i][C.CLS] === t.cls && samep_(all[i], who)); if (h.length !== 1) { stop.push({ at, name, sid, why: 'ในระบบมีรหัสนี้มากกว่าหนึ่งแถวในเทอมเดียวกัน ต้องแก้ทะเบียนก่อน' }); return; } hit = h; }
       if (!hit.length) {
         if (!has) { n.idle++; return; }                                          // เทอมที่ยังไม่มีเกรด ไม่สร้างแถวว่าง
         n.people++; n.fresh += g.filter(c => c.g !== '').length; plan.push({ add: 1, t, sid, x, g }); return;
       }
       if (!has) { n.idle++; return; }
       const i = hit[0], r = all[i], cur = parse_(r), pl = { i, set: [], t, sid };
-      if (!same_(nm_(r), name)) { const id = 'N' + sid + t.t; items.push({ id, k: 'name', sid, name, t: t.t, a: nm_(r), b: name, on: false }); pl.need = id; }
+      if (!samep_(r, who)) { const id = 'N' + sid + t.t; items.push({ id, k: 'name', sid, name, t: t.t, a: nm_(r), b: name, on: false }); pl.need = id; }
       g.forEach(c => {
         const o = cur.filter(q => key_(q.s) === key_(c.s))[0], id = sid + t.t + key_(c.s);
         if (!o) { if (c.g !== '') { n.fresh++; pl.set.push({ s: c.s, c: c.c, v: c.g, neu: 1 }); } else n.blank++; return; }
