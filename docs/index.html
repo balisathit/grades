@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบผลการเรียน — โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
+<meta name="theme-color" content="#1f4e8c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-thai-looped-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+
+:root{color-scheme:light;--p:#1f4e8c;--pd:#173a69;--pt:#dce8f7;--ink:#14233a;--mute:#54617a;--bg:#f6f9fd;--soft:#e9f0f9;--line:#d3dfee;--gold:#e3a72f;--goldt:#fff4dc;--red:#c43c3c;--redt:#fde8e8;--bw:2.5px;--sh:0 4px 0 var(--ink);--r:22px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Plex,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,h3,.mitr{font-family:Mitr,Plex,sans-serif;font-weight:500;margin:0;line-height:1.25}h2{font-size:20px}h3{font-size:17px}p{margin:0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(135deg,#2a62ab,#163866);color:#fff;border-bottom:var(--bw) solid var(--ink);padding:14px max(4vw,16px) 16px}
+.hd,.pr{max-width:1180px;margin-inline:auto}.tabs,main{max-width:calc(1180px + 8vw);margin-inline:auto}.hd{display:flex;gap:12px;align-items:center}
+.hd img{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid var(--gold);flex:none}.hd h1{font-size:23px}.hd p{font-size:14px;font-weight:600}
+.pr{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.pill{font-size:13.5px;font-weight:600;border:2px solid var(--ink);border-radius:99px;padding:2px 12px;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);min-height:32px}
+.pill.g{background:var(--gold);margin-left:auto;flex:none;align-self:flex-start}
+.demo{background:var(--goldt);border-bottom:2px solid var(--ink);padding:8px max(4vw,16px);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;font-weight:600}
+.seg{display:inline-flex;gap:3px;padding:3px;border:2px solid var(--ink);border-radius:14px;background:#fff}.seg button{border:0;background:none;border-radius:10px;padding:5px 12px;font-weight:600;min-height:34px}.seg .on{background:var(--p);color:#fff}
+.tabs{padding:16px max(4vw,16px) 0;display:flex;gap:8px;flex-wrap:wrap}.tabs button{font-weight:600;border:var(--bw) solid var(--ink);background:#fff;border-radius:99px;padding:7px 20px;box-shadow:0 3px 0 var(--ink)}.tabs .on{background:var(--p);color:#fff}
+main{padding:16px max(4vw,16px) 40px}
+.bnav{display:none;position:fixed;inset:auto 0 0;z-index:20;background:#fff;border-top:var(--bw) solid var(--ink);padding:6px 2px calc(8px + env(safe-area-inset-bottom))}
+.bnav:empty{display:none!important}.bnav button{border:0;background:none;font-size:12px;font-weight:600;color:var(--mute);display:grid;justify-items:center;gap:2px;min-height:52px;padding:0;white-space:nowrap}
+svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bnav .on{color:var(--pd)}.bnav .on span{background:var(--pt);border-radius:99px;padding:0 8px}
+@media(max-width:800px){.tabs{display:none}.bnav{display:grid}main{padding-bottom:120px}header{padding-block:9px 10px}.hd{gap:10px}.hd img{width:42px;height:42px}.hd h1{font-size:18px}.hd p{font-size:12.5px;line-height:1.35}.pr{margin-top:7px}.pr .pill{font-size:12.5px;padding:1px 11px;min-height:30px}}
+</style>
+<div class="demo" id="test" hidden></div>
+<header><div class="hd"><img src="logo.png" alt="ตราโรงเรียน"><div><h1>ระบบผลการเรียน</h1><p>โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</p></div><button class="pill g" id="fs" aria-label="ขนาดตัวหนังสือ">ก ก+</button></div>
+<div class="pr"><button class="pill" id="me" hidden></button></div></header>
+<nav class="tabs" id="tabs"></nav>
+<style>
+.card{background:#fff;border:var(--bw) solid var(--ink);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:var(--sh)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.btn{font-weight:600;border:var(--bw) solid var(--ink);background:#fff;border-radius:16px;padding:7px 16px;min-height:46px;box-shadow:0 3px 0 var(--ink);text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:translateY(3px);box-shadow:none}.btn.pri{background:var(--p);color:#fff}.btn.sm{min-height:38px;padding:3px 13px;font-size:14px;border-width:2px;border-radius:12px;box-shadow:0 2px 0 var(--ink)}.btn.del{color:var(--red)}
+.link{border:0;background:none;color:var(--pd);font-weight:600;text-decoration:underline;min-height:38px;padding:0 4px;white-space:nowrap}
+.types{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.types button{border:var(--bw) solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 3px 0 var(--ink);padding:12px 6px;font-weight:600;font-size:14.5px;line-height:1.3;display:grid;justify-items:center;align-content:start;gap:7px}
+.types b{width:46px;height:46px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center}.types .on{background:var(--p);color:#fff}.types .on b{color:var(--ink)}
+@media(max-width:800px){.types{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr);gap:0}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}@media(max-width:700px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.k{border:var(--bw) solid var(--ink);border-radius:18px;padding:10px 14px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:600;font-size:14px;text-align:left}.k b{display:block;font:500 30px/1.2 Mitr}
+.d{display:grid;grid-template-columns:172px 92px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1.5px dashed var(--line)}.d:first-child{border-top:0}
+.d .no{font:500 16px/1.3 Mitr;color:var(--pd);overflow-wrap:anywhere}.d .dt{font-size:14px;color:var(--mute);white-space:nowrap}.d .s{font-weight:600;line-height:1.4}.d .a{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.d.c{grid-template-columns:minmax(0,1fr) auto}.d.c .s{grid-column:1/-1}
+@media(max-width:900px){.d{grid-template-columns:minmax(0,1fr) auto}.d .s,.d .a{grid-column:1/-1}.d .a{justify-content:flex-start}}
+.cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.6;max-height:calc(3.2em - 3px)}.new{display:inline-block;background:var(--red);color:#fff;border-radius:99px;font-size:12px;font-weight:600;padding:0 8px;line-height:1.6}.bnav button{position:relative}.bnav .new{position:absolute;top:-2px;left:calc(50% + 6px);padding:0 5px;font-size:11px}.tabs .new{margin-left:6px}.wa{display:grid;justify-items:center;gap:2px;flex:none}.wa .link{font-size:13px;min-height:34px}
+.chip{display:inline-block;font-size:13px;font-weight:600;border:1.5px solid var(--ink);border-radius:99px;padding:0 9px;white-space:nowrap}
+.f{display:grid;gap:14px}.f label,.fl{font-weight:600;font-size:14.5px;display:grid;gap:5px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:520px){.g2{grid-template-columns:minmax(0,1fr)}}
+input,select{font-size:16px;font-weight:400;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;min-height:46px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--p);flex:none}
+.dw{position:relative}.dw input{position:absolute;inset:0;opacity:0;cursor:pointer}.dw input:focus-visible+span{outline:3px solid var(--gold)}.dw>span{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;min-height:46px;font-weight:400;font-size:16px;background:#fff}
+.flt{display:grid;grid-template-columns:minmax(0,2fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;margin-bottom:14px}@media(max-width:700px){.flt{grid-template-columns:1fr 1fr;grid-auto-flow:row}.flt :first-child{grid-column:1/-1}}
+.big{background:var(--pt);border:2px solid var(--ink);border-radius:18px;padding:16px;text-align:center}.big b{display:block;font:500 clamp(26px,8vw,38px)/1.3 Mitr;color:var(--pd);overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:220px}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12.5px;font-weight:600}.bars i{display:block;width:100%;max-width:44px;border:2px solid var(--ink);border-radius:9px 9px 0 0;background:var(--p)}.bars small{border-top:2px solid var(--ink);width:calc(100% + 6px);text-align:center;font-size:12px;color:var(--mute);padding-top:3px;white-space:nowrap}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 8px;font-size:14.5px;font-weight:600;margin-top:10px}.hb i{grid-column:1/-1;height:14px;border:2px solid var(--ink);border-radius:7px}
+dialog{border:var(--bw) solid var(--ink);border-radius:24px;box-shadow:var(--sh);padding:0;width:min(620px,calc(100vw - 24px));max-height:90dvh;color:inherit}dialog::backdrop{background:rgba(12,24,45,.5)}
+.dh{position:sticky;top:0;background:#fff;z-index:2;padding:16px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:start}.db{padding:4px 18px 18px}.df{position:sticky;bottom:0;background:#fff;border-top:2px dashed var(--line);padding:12px 18px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:12px 0}dt{color:var(--mute);font-size:14.5px}dd{margin:0;font-weight:600}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));max-height:230px;overflow:auto;border:2px solid var(--ink);border-radius:14px;padding:6px 12px}.pp label{display:flex;gap:9px;align-items:center;font-weight:400;min-height:40px;font-size:15px}
+.tip{background:var(--pt);border-radius:14px;padding:12px;display:grid;gap:10px}
+#toast{position:fixed;left:50%;bottom:110px;translate:-50% 0;background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;font-weight:600;z-index:60;max-width:90vw;width:max-content}
+.set>.cl{min-width:60px}.set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1.5px dashed var(--line)}.set .btn,.set .chip,.set>b{flex:none}.set>b{align-self:flex-start}.set:first-of-type{border-top:0}
+.x .no,.x .s{text-decoration:line-through;color:var(--mute)}.x .s>div,.x .new,.x .yt{text-decoration:none;display:inline-block}.x .s>.cl{display:-webkit-box;text-decoration:line-through}.new.off{background:var(--mute)}.yt{font:600 12px/1.6 Plex,sans-serif;border:1.5px solid var(--mute);color:var(--mute);border-radius:99px;padding:0 7px;white-space:nowrap;display:inline-block}
+::file-selector-button{font:600 14px Plex,sans-serif;border:2px solid var(--ink);border-radius:10px;background:var(--pt);padding:3px 12px;margin-right:10px}.f label.ck{display:flex;align-items:center;gap:9px}summary{cursor:pointer;min-height:40px;font-weight:600;font-size:14.5px;padding-top:8px}details>.f{margin-top:8px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:700px){.g3{grid-template-columns:minmax(0,1fr)}}
+#paper{display:none}
+@media print{@page{size:A4 landscape;margin:12mm 10mm}body{background:#fff;zoom:1!important}body>*:not(#paper){display:none!important}#paper{display:block;font:11px/1.45 Plex,sans-serif;color:#000}#paper h1{font-size:17px;text-align:center}#paper p{text-align:center;margin:3px 0 9px}#paper table{width:100%;border-collapse:collapse;table-layout:fixed}#paper th,#paper td{border:.6px solid #000;padding:3px 5px;vertical-align:top;text-align:left;overflow-wrap:anywhere}#paper th{text-align:center;background:#f1f1f1;print-color-adjust:exact}#paper tr{break-inside:avoid}#paper .x td:not(:last-child){text-decoration:line-through}}
+.spin{display:inline-block;width:1em;height:1em;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-.15em}@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:var(--redt);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;font-weight:600}.btn:disabled{opacity:.55;cursor:progress}.line{background:#06C755;color:#fff}
+#upd{position:fixed;top:10px;right:10px;z-index:50;background:#fff;border:1.5px solid var(--ink);border-radius:99px;padding:3px 11px;font-size:12.5px}
+.seg button{white-space:nowrap}main>.seg{overflow-x:auto;max-width:100%;margin-bottom:14px}.lg{font-size:14.5px;padding:8px 0;border-top:1.5px dashed var(--line)}.lg:first-of-type{border-top:0}
+</style>
+<style>
+.st{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:0;background:none;border-top:1.5px dashed var(--line);padding:11px 4px;min-height:58px}.st:hover{background:var(--soft)}.st b{font-weight:600}.st small{display:block;color:var(--mute);font-size:14px}.sr{flex:none;text-align:right;max-width:46%}.gp{font:500 21px Mitr!important;color:var(--pd)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:0 9px;line-height:1.75;background:var(--soft)}.tag.g{background:#d9efe2;color:#175235}.tag.y{background:var(--goldt);color:#6e4d00}.tag.r{background:var(--redt);color:#922}.tag.b{background:#dfe8f6;color:#2c4770}
+.br{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;font-weight:600;font-size:14.5px;min-height:42px;padding:0}.br em{font-style:normal;color:var(--red)}.bt{display:flex;height:16px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}.bt i{background:var(--p)}.bt .b{background:var(--red)}
+@media(max-width:700px){#fs2{grid-column:1/-1}}.tk{border-top:1.5px dashed var(--line);padding:4px 0}.tk summary small{color:var(--mute);font-weight:400}.fc{border:2px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:12px}.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ck{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1.5px dashed var(--line)}.ck input{margin-top:3px;width:22px;height:22px}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 8px}.tc{border:2px solid var(--ink);border-radius:16px;overflow:hidden}.tc h3{background:var(--soft);padding:8px 12px}.tc h3 small{font:400 14px Plex;color:var(--mute)}.tb{width:100%;border-collapse:collapse;font-size:15px}.tb th{font-size:13px;color:var(--mute);font-weight:600;padding:5px 2px}.tb td{text-align:center;padding:5px 2px;border-top:1px solid var(--line)}.tb td:first-child{font-weight:600}.rd{color:var(--red);font-weight:600}.gn{color:#23704a;font-weight:600}.ed{cursor:pointer}.ed:hover{background:var(--pt)}.ed td{padding-block:9px}.tf{text-align:center;border-top:2px solid var(--ink);padding:7px}
+dialog{width:min(860px,calc(100vw - 24px))}.big b.sm{font-size:21px}.g2>.big:only-child{grid-column:1/-1}@media(max-width:640px){.tg{grid-template-columns:minmax(0,1fr)}}
+.gs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.gs button{border:2px solid var(--ink);border-radius:14px;background:#fff;min-height:54px;font:500 20px Mitr}.gs .on{background:var(--p);color:#fff}.gs :disabled{opacity:.35}
+@media print{@page{size:A4 portrait;margin:11mm}#paper{font:14px/1.25 "TH Sarabun New","TH SarabunPSK",Sarabun,Plex,sans-serif!important}#paper h1{font:700 19px/1.3 "TH Sarabun New","TH SarabunPSK",Sarabun,Plex,sans-serif}#paper p{margin:0 0 4px}#paper td,#paper th{padding:0 4px;text-align:center}#paper td.l{text-align:left}#paper table{table-layout:auto}.pg{break-after:page}.pg:last-child{break-after:auto}.p2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.p2>div{break-inside:avoid;text-align:center}}
+</style>
+<main id="app"></main>
+<nav class="bnav" id="bnav" aria-label="เมนู"></nav>
+<dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
+<script>{
+const API = '';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
+const NFC = '/nfc-attendance/', VER = '2569-12-31a';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+const M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const when = s => { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? +m[3] + ' ' + M[m[2] - 1] + ' ' + (+m[1] + 543) + ' ' + m[4] + ' น.' : s || ''; };
+const IC = {
+  find: '<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/>', dash: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', track: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.1"/>',
+  imp: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/>', adm: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>', prn: '<path d="M7 8V3h10v5M7 17H4V8h16v9h-3"/><path d="M7 14h10v7H7z"/>'
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+
+/* ---------- ข้อมูล / เซิร์ฟเวอร์ (ไม่เก็บเกรดไว้ในเครื่องผู้ใช้) ---------- */
+let B = null, FAIL = '', LOGIN = false, BUSY = false;
+const S = { pg: 'find', q: '', c: '', y: '', st: '', n: 40, dy: '', tl: 'ม.3', ty: '', tr: null, tb: 'log', lk: 'edit', lq: '', L: null, I: null, H: null, files: [], fs: +LS.get('gr_fs') || 0 };
+const sess = () => LS.get('nfc_sess'), ed = () => !!B && B.me.editor;
+async function api(action, p) {
+  if (!API) throw new Error('ยังไม่ได้เชื่อมเซิร์ฟเวอร์');
+  let r; try { r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...p, action, sess: sess() }) })).json(); }
+  catch (e) { throw new Error('ติดต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+  if (r.ok) return r;
+  if (r.code === 'login') { B = null; LOGIN = true; if (dlg.open) dlg.close(); draw(); }
+  throw new Error(r.error || 'ทำรายการไม่สำเร็จ');
+}
+async function load() {
+  if (!sess()) { B = null; LOGIN = true; return draw(); }
+  FAIL = ''; $('#upd').hidden = !B; if (!B) draw();
+  try { const r = await api('boot'); LOGIN = false; B = r; S.tr = null; if (S.pg !== 'imp' && !dlg.open) draw(); else head(); } catch (e) { if (!LOGIN) { if (B) toast(e.message); else { FAIL = e.message; draw(); } } }
+  $('#upd').hidden = true;
+}
+let tt; const toast = t => { const e = $('#toast'); e.textContent = t; (dlg.open ? dlg : document.body).append(e); e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 4500); };
+async function run(b, fn) { if (BUSY) return; BUSY = true; const h = b && b.innerHTML; if (b) { b.disabled = true; b.innerHTML = '<span class="spin"></span> รอสักครู่'; } try { return await fn(); } catch (e) { toast(e.message); } finally { BUSY = false; if (b && b.isConnected) { b.disabled = false; b.innerHTML = h; } } }
+
+const uniq = a => [...new Set(a)], years = () => uniq(B.list.flatMap(x => x.t.map(t => t[0]))).sort().reverse(), cs = (a, b) => a.localeCompare(b, 'th', { numeric: true });
+const opt = (L, v, h) => (h ? `<option value="">${h}</option>` : '') + L.map(x => { const [a, b] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`; }).join('');
+const bad = x => x.t.reduce((a, t) => [a[0] + t[4], a[1] + t[5], a[2] + t[6]], [0, 0, 0]);
+const btags = b => [['ร', b[0]], ['0', b[1]], ['มส', b[2]]].filter(x => x[1]).map(x => `<span class="tag r">${x[0]} ${x[1]}</span>`).join(' ');
+const wait = t => `<p class="empty"><span class="spin"></span> ${t}</p>`;
+
+/* ---------- หน้า ---------- */
+const PG = [['find', 'ค้นหา'], ['dash', 'ภาพรวม'], ['track', 'ติดตาม'], ['imp', 'นำเข้า', ed], ['adm', 'จัดการ', ed]], pages = () => PG.filter(p => !p[2] || p[2]());
+function hits() {
+  const q = S.q.trim().toLowerCase().replace(/\s+/g, ' ');
+  return B.list.filter(x => (!q || (x.n + ' ' + x.i).toLowerCase().includes(q)) && (S.y || S.c ? x.t.some(t => (!S.y || t[0] === S.y) && (!S.c || t[2] === S.c || t[2].startsWith(S.c + '/'))) : true) && (!S.st || (S.st === 'bad' ? bad(x).some(Boolean) : !bad(x).some(Boolean))))
+    .sort((a, b) => a.y === b.y ? cs(a.c, b.c) || (a.i < b.i ? -1 : 1) : a.y < b.y ? 1 : -1);
+}
+const row = x => { const b = bad(x); return `<button class="st" data-s="${x.i}"><span><b>${esc(x.n)}</b><small>${x.i} · ${esc(x.c)} ปี ${x.y}</small></span><span class="sr">${x.x ? `<b class="gp">${x.x}</b>` : b.some(Boolean) ? btags(b) : `<small>${esc(x.w)}</small>`}</span></button>`; };
+const listHtml = () => { const L = hits(); return `<div class="ch"><h2>${L.length.toLocaleString()} รูป/คน</h2><span class="small muted">ตัวเลขคือเกรดเฉลี่ยสะสม</span></div>${L.slice(0, S.n).map(row).join('') || '<p class="empty">ไม่พบชื่อหรือรหัสที่ค้นหา</p>'}${L.length > S.n ? `<div style="text-align:center;margin-top:12px"><button class="btn" id="more">แสดงเพิ่ม (เหลือ ${L.length - S.n})</button></div>` : ''}`; };
+const V = {
+  find() {
+    const cl = uniq(B.list.flatMap(x => x.t.filter(t => !S.y || t[0] === S.y).map(t => t[2]))).sort(cs);
+    return `<div class="card"><div class="flt"><input id="q" type="search" placeholder="พิมพ์ชื่อ นามสกุล หรือรหัส" value="${esc(S.q)}" aria-label="ค้นหา"><select id="fy" aria-label="ปีการศึกษา">${opt(years(), S.y, 'ทุกปี')}</select><select id="fc" aria-label="ห้อง">${opt([...uniq(cl.map(c => c.split('/')[0])).map(c => [c, 'ทั้งชั้น ' + c]), ...cl], S.c, 'ทุกห้อง')}</select><select id="fs2" aria-label="สถานะ">${opt([['bad', 'ค้าง 0/ร/มส'], ['ok', 'ไม่ค้าง']], S.st, 'ทุกสถานะ')}</select></div><div id="res">${listHtml()}</div></div>`;
+  },
+  dash() {
+    const ys = years(), y = S.dy = ys.includes(S.dy) ? S.dy : ys[0], P = B.list.map(x => ({ x, t: x.t.filter(t => t[0] === y) })).filter(p => p.t.length), g = {}, r = {};
+    P.forEach(p => { const c = p.t[p.t.length - 1][2], b = p.t.some(t => t[4] + t[5] + t[6]); [[g, c.split('/')[0]], [r, c]].forEach(([o, k]) => { o[k] = o[k] || [0, 0]; o[k][0]++; if (b) o[k][1]++; }); });
+    const n = P.length, k = Object.values(g).reduce((a, v) => a + v[1], 0), pc = (a, b) => b ? Math.round(a * 1000 / b) / 10 : 0, w = [4, 5, 6].map(i => P.reduce((a, p) => a + p.t.reduce((z, t) => z + t[i], 0), 0));
+    const bars = o => Object.keys(o).sort(cs).map(c => { const [a, b] = o[c]; return `<button class="br" data-c="${esc(c)}"><span>${esc(c)}</span><span class="bt" aria-hidden="true"><i style="width:${pc(a - b, a)}%"></i><i class="b" style="width:${pc(b, a)}%"></i></span><span>${a} · <em>ค้าง ${b}</em></span></button>`; }).join('');
+    return `<div class="ch"><h2>ปีการศึกษา</h2><select id="dy" style="width:auto">${opt(ys, y)}</select></div><div class="kp"><div class="k"><b>${n}</b>ทั้งหมด</div><div class="k"><b style="color:#23704a">${n - k}</b>ไม่ค้าง ${pc(n - k, n)}%</div><div class="k"><b style="color:var(--red)">${k}</b>ค้าง ${pc(k, n)}%</div><div class="k"><b>${w[0] + w[1] + w[2]}</b>วิชาที่ค้าง ${btags(w)}</div></div>
+      <div class="two"><div class="card"><h2>แยกตามชั้น</h2><p class="small muted">กดเพื่อดูรายชื่อ</p>${bars(g)}</div><div class="card"><h2>แยกตามห้อง</h2><p class="small muted">กดเพื่อดูรายชื่อ</p>${bars(r)}</div></div><p class="small muted">นับเฉพาะเทอมที่มีเกรดแล้ว</p>`;
+  },
+  track() {
+    const ys = years(); if (!S.ty) S.ty = ys[0]; const t = S.tr;
+    return `<div class="card"><div class="flt" style="grid-template-columns:1fr"><select id="tl" aria-label="ชั้น">${opt([1, 2, 3, 4, 5, 6].map(n => 'ม.' + n), S.tl)}</select><select id="ty" aria-label="ปีการศึกษา">${opt(ys.map(y => [y, 'ปี ' + y]), S.ty)}</select><button class="btn pri" id="tg">ดูรายงาน</button></div>
+      ${!t ? '<p class="empty">เลือกชั้นและปี แล้วกดดูรายงาน<br>เหมาะกับการติดตาม ม.3 และ ม.6 ก่อนจบ</p>' : `<div class="ch"><h2>${t.lv} ปี ${t.y} ค้าง ${t.list.length} จาก ${t.all}</h2><button class="btn sm" id="tp">${ic('prn')} พิมพ์</button></div>${t.list.map(x => `<details class="tk"><summary><b>${esc(x.n)}</b> <small>${x.i} · ${esc(x.c)}</small> <span class="tag r">${x.s.length} วิชา · ${x.s.reduce((a, q) => a + q[4], 0)} นก.</span></summary>${x.s.map(q => `<div class="set"><span>${esc(q[3])}<br><small class="muted">${esc(q[2])} เทอม ${q[1]}/${q[0]} · ${q[4]} นก.</small></span><span class="tag r">${esc(q[5])}</span></div>`).join('')}<button class="btn sm" data-s="${x.i}">ดูผลการเรียน</button></details>`).join('') || '<p class="empty">ไม่มีใครค้างผลการเรียน</p>'}`}</div>`;
+  },
+  imp() {
+    return `<div class="card"><h2>นำเข้าไฟล์เกรดจาก SGS</h2><p class="muted" style="margin:6px 0 12px">เลือกได้หลายห้องพร้อมกัน ใช้ไฟล์เดิมทั้งปีได้เลย ไม่ต้องลบเทอมไหนออก ระบบจะให้ตรวจก่อนบันทึกเสมอ</p><input type="file" id="xl" accept=".xls,.xlsx" multiple aria-label="เลือกไฟล์เกรด">
+      <div id="fl">${filesHtml()}</div></div><div class="card"><h2>ประวัติการนำเข้า</h2><div id="hs">${histHtml()}</div></div>`;
+  },
+  adm() {
+    const T = [['log', 'ประวัติ'], ['iss', 'ข้อมูลผิดปกติ'], ['sys', 'ระบบ']];
+    let h = `<div class="seg">${T.map(t => `<button data-tb="${t[0]}" class="${S.tb === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</div>`;
+    if (S.tb === 'log') h += `<div class="card"><div class="flt" style="grid-template-columns:1fr"><select id="lk" aria-label="ประเภท">${opt([['edit', 'การแก้ไขและนำเข้า'], ['view', 'ใครเปิดดูเกรด'], ['old', 'การแก้ไขจากเว็บเดิม']], S.lk)}</select><input id="lq" type="search" placeholder="ค้นชื่อหรือรหัส แล้วกด Enter" value="${esc(S.lq)}" aria-label="ค้นประวัติ"></div>${!S.L ? wait('กำลังโหลด') : (S.L.list.map(r => `<div class="lg"><b>${esc(r[2])}</b> ${r[3] ? who(r[3]) : ''}<br>${r[4] ? esc(r[4]) + '<br>' : ''}<small class="muted">${when(r[0])} · ${esc(r[1])}</small></div>`).join('') || '<p class="empty">ไม่มีรายการ</p>') + (S.L.list.length === 200 ? '<p class="small muted">แสดง 200 รายการล่าสุด ค้นชื่อหรือรหัสเพื่อดูรายการเก่า</p>' : '')}</div>`;
+    if (S.tb === 'iss') h += !S.I ? wait('กำลังตรวจ') : [['dup', 'รหัสเดียวกัน เทอมเดียวกัน แต่มีมากกว่าหนึ่งแถว', 'เกรดของสองคนอาจปนกัน ตรวจกับทะเบียนว่ารหัสเป็นของใคร'], ['noid', 'ไม่มีรหัสประจำตัว', 'ใส่รหัสใน SGS แล้วนำเข้าใหม่ จะค้นหาเจอ'], ['odd', 'เกรดผิดรูปแบบ', 'น่าจะพิมพ์ผิด แก้ที่หน้าผลการเรียนของคนนั้น'], ['multi', 'ชื่อเดียวกันแต่หลายรหัส', 'อาจเป็นคนเดียวกันที่เปลี่ยนรหัส หรือคนละคนที่ชื่อเหมือนกัน']].map(([k, t, d]) => `<div class="card"><div class="ch"><h2>${t}</h2><span class="tag ${S.I[k].length ? 'y' : 'g'}">${S.I[k].length}</span></div><p class="small muted">${d}</p>${S.I[k].map(r => `<div class="lg"><b>${esc(r[0])}</b><br><small>${esc(r[1])}</small></div>`).join('')}</div>`).join('');
+    if (S.tb === 'sys') h += `<div class="card"><h2>${B.live ? 'ใช้งานจริง' : 'โหมดทดสอบ (ระบบแฝด)'}</h2>${B.live ? '<p class="muted">เลิกดึงข้อมูลจากเว็บเดิมแล้ว</p>' : `<p style="margin:8px 0">แก้ในเว็บเดิม เว็บนี้จะเปลี่ยนตามภายในราว 10 นาที สิ่งที่ทดสอบในเว็บนี้ไม่มีผลกับเว็บเดิม</p>${B.syncErr ? `<div class="err">ดึงข้อมูลไม่สำเร็จ: ${esc(B.syncErr)}</div>` : ''}<div class="set"><span>ดึงล่าสุด ${esc(when(B.sync))}</span><button class="btn sm" id="syn">ดึงตอนนี้</button></div>${B.me.admin ? '<div class="set"><span>ล้างผลทดสอบ<br><small class="muted">กลับไปเหมือนเว็บเดิมทุกแถว</small></span><button class="btn sm del" id="rst">ล้าง</button></div>' : ''}`}<div class="set"><span>รุ่น</span><small>เว็บ ${VER} · เซิร์ฟเวอร์ ${esc(B.ver)}</small></div></div>`;
+    return h;
+  }
+};
+const who = i => { const x = B.list.find(z => z.i === i); return `<span class="tag">${esc(x ? x.n : '')} ${esc(i)}</span>`; };
+
+/* ---------- ตรวจไฟล์ก่อนบันทึก (วาดใหม่เฉพาะส่วน ช่องเลือกไฟล์ต้องไม่ถูกสร้างใหม่ระหว่างผู้ใช้กำลังเลือก) ---------- */
+const filesHtml = () => { const F = S.files, n = F.filter(f => f.st === 'ok' && work(f)).length; return F.map((f, i) => fcard(f, i)).join('') + (F.length ? `<div class="bar">${n ? `<button class="btn pri" id="go">บันทึก ${n} ไฟล์</button>` : ''}<button class="btn" id="clr">ล้างรายการ</button></div>` : ''); };
+const histHtml = () => !S.H ? wait('กำลังโหลด') : S.H.map(h => `<div class="set"><span><b>${esc(h.cls)}</b><br><small class="muted">${when(h.at)} · ${esc(h.by)}<br>${esc(h.sum)}</small></span>${h.st === 'ใช้งาน' ? `<button class="btn sm del" data-u="${esc(h.id)}">ย้อน</button>` : `<span class="tag">${esc(h.st.split(' ')[0])}</span>`}</div>`).join('') || '<p class="empty">ยังไม่มีการนำเข้าในเว็บใหม่</p>';
+const drawI = () => { const a = $('#fl'), b = $('#hs'); if (a) a.innerHTML = filesHtml(); if (b) b.innerHTML = histHtml(); };
+const KN = { fix: ['g', 'มีผลใหม่'], chg: ['y', 'เกรดเปลี่ยน'], conf: ['r', 'ไม่ตรงกับที่แก้ในเว็บ'], cr: ['y', 'หน่วยกิตเปลี่ยน'], name: ['r', 'ชื่อไม่ตรงกับรหัส'] };
+const work = f => f.v.n.fresh + f.v.items.length;
+function fcard(f, i) {
+  if (f.st === 'wait') return `<div class="fc">${esc(f.name)}<br><small><span class="spin"></span> กำลังตรวจ</small></div>`;
+  if (f.st === 'err') return `<div class="fc"><b>${esc(f.name)}</b><div class="err" style="margin-top:6px">${esc(f.err)}</div></div>`;
+  if (f.st === 'done') return `<div class="fc"><b>${esc(f.v.cls)} ปี ${f.v.y}</b> <span class="tag g">บันทึกแล้ว ${f.r.cells} ช่อง</span></div>`;
+  const v = f.v, ask = v.items.filter(x => x.k !== 'fix').length, fix = v.items.length - ask, t = (c, n, l) => n ? `<span class="tag ${c}">${l} ${n}</span> ` : '';
+  return `<div class="fc"><div class="ch"><h3>${esc(v.cls)} ปี ${v.y}</h3>${work(f) ? '' : '<span class="tag">ไม่มีอะไรเปลี่ยน</span>'}</div>${f.warn.map(w => `<div class="err">${esc(w)}</div>`).join('')}<div>${t('g', v.n.fresh, 'เกรดใหม่')}${t('g', fix, 'ร/0/มส มีผลใหม่')}${t('b', v.n.kept, 'คงผลที่แก้ในเว็บ')}${t('y', ask, 'ให้ตัดสิน')}${t('r', v.stop.length, 'ไม่นำเข้า')}</div>
+    ${v.items.length ? `<details ${ask ? 'open' : ''}><summary>รายการที่จะเปลี่ยนทับค่าเดิม (${v.items.length})</summary><p class="small muted">ติ๊ก = ใช้ค่าจากไฟล์ · ไม่ติ๊ก = คงค่าเดิม</p>${v.items.map(x => `<label class="ck"><input type="checkbox" data-f="${i}" data-x="${esc(x.id)}" ${(x.id in f.ch ? f.ch[x.id] : x.on) ? 'checked' : ''}><span><b>${esc(x.name)}</b> <span class="tag ${KN[x.k][0]}">${KN[x.k][1]}</span><br><small>เทอม ${x.t}${x.s ? ' · ' + esc(x.s) : ''} · ในระบบ ${esc(x.a || 'ว่าง')} → ไฟล์ ${esc(x.b)}</small></span></label>`).join('')}</details>` : ''}
+    ${v.stop.length ? `<details open><summary>ไม่นำเข้า ต้องแก้ใน SGS ก่อน (${v.stop.length})</summary>${v.stop.map(x => `<div class="lg"><b>${esc(x.name)}</b><br><small>${esc(x.at)} · ${esc(x.why)}</small></div>`).join('')}</details>` : ''}
+    ${v.miss.length ? `<details><summary>มีในระบบแต่ไม่อยู่ในไฟล์ (${v.miss.length}) ไม่ถูกลบ</summary>${v.miss.map(x => `<div class="lg">${esc(x.name)} <small>${x.sid} เทอม ${x.t}</small></div>`).join('')}</details>` : ''}</div>`;
+}
+const script = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => no(new Error('โหลดตัวอ่าน Excel ไม่ได้')); document.head.append(e); });
+async function pick(files) {
+  const add = [...files].map(x => ({ name: x.name, file: x, st: 'wait', ch: {} })); S.files = S.files.filter(f => f.st !== 'done').concat(add); $('#xl').value = ''; drawI();
+  for (const f of add) {
+    try {
+      if (!window.XLSX) await script('xlsx.full.min.js'); if (!window.readSGS) await script('sgs.js');
+      const r = readSGS(XLSX, XLSX.read(await f.file.arrayBuffer()), f.name); f.terms = r.terms; f.warn = r.warn; const k = r.terms[0].cls + r.terms[0].y;
+      if (S.files.some(z => z !== f && z.st === 'ok' && z.v.cls + z.v.y === k)) throw new Error('เลือกไฟล์ห้อง ' + r.terms[0].cls + ' ซ้ำกัน');
+      f.v = await api('preview', { terms: f.terms }); f.st = 'ok';
+    } catch (e) { f.st = 'err'; f.err = e.message; }
+    drawI();
+  }
+}
+async function commit() {
+  const L = S.files.filter(f => f.st === 'ok' && work(f)); let k = 0;
+  for (const f of L) { const b = $('#go'); if (b) b.innerHTML = `<span class="spin"></span> บันทึก ${++k}/${L.length}`; try { f.r = await api('commit', { terms: f.terms, file: f.name, sig: f.v.sig, ch: f.ch }); f.st = 'done'; } catch (e) { f.st = 'err'; f.err = e.message; } }
+  const no = L.filter(f => f.st === 'err').length; toast(no ? 'มี ' + no + ' ไฟล์บันทึกไม่สำเร็จ ดูสาเหตุในรายการ' : 'บันทึกครบแล้ว'); S.H = null; drawI(); await hist(); await load();
+}
+async function hist() { try { S.H = (await api('imports')).list; } catch (e) { S.H = []; toast(e.message); } drawI(); }
+async function logs() { S.L = null; draw(); try { S.L = await api('logs', { k: S.lk, q: S.lq }); } catch (e) { S.L = { list: [] }; toast(e.message); } if (S.pg === 'adm') draw(); }
+async function iss() { try { S.I = await api('issues'); } catch (e) { toast(e.message); return; } if (S.pg === 'adm') draw(); }
+
+/* ---------- ผลการเรียนรายคน ---------- */
+let D = null;
+const BADG = ['0', 'ร', 'มส'], gtx = g => !g ? '–' : g.v || g.w;
+async function open(sid) { dlg.innerHTML = `<div class="db" style="padding-top:18px">${wait('กำลังเปิดผลการเรียน')}</div>`; if (!dlg.open) dlg.showModal(); try { D = await api('student', { sid }); show(); } catch (e) { if (dlg.open) dlg.innerHTML = `<div class="db" style="padding-top:18px"><div class="err">${esc(e.message)}</div><br><button class="btn" data-x0>ปิด</button></div>`; } }
+function show() {
+  dlg.innerHTML = `<div class="dh"><div><h2>${esc(D.n)}</h2><p class="small muted">${D.sid} · ${esc(D.c)} ปี ${D.y}</p></div><button class="btn sm" data-x0 aria-label="ปิด">ปิด</button></div><div class="db"><div class="g2">${[['ม.ต้น', D.L], ['ม.ปลาย', D.U]].filter(x => x[1]).map(x => `<div class="big">เฉลี่ยสะสม ${x[0]}<b class="${x[1].v ? '' : 'sm'}">${esc(gtx(x[1]))}</b></div>`).join('')}</div>
+    <div class="tg">${D.rows.map((r, i) => `<section class="tc"><h3>เทอม ${r.t}/${r.y} <small>${esc(r.cls)}</small></h3>${r.other ? `<div class="err small">ชื่อในแถวนี้: ${esc(r.n)} อาจเป็นคนละคน</div>` : ''}<table class="tb"><tr><th>วิชา</th><th>นก.</th><th>เกรด</th><th>ผลแก้</th></tr>${r.g.map((g, j) => { const e = g.o !== null && g.o !== g.g, c = v => BADG.includes(v) ? 'rd' : ''; return `<tr ${ed() ? `class="ed" data-e="${i},${j}" tabindex="0" role="button"` : ''}><td>${esc(g.s)}</td><td>${g.c}</td><td class="${c(e ? g.o : g.g)}">${esc((e ? g.o : g.g) || '–')}</td><td class="${e ? c(g.g) || 'gn' : ''}">${e ? esc(g.g) : ''}</td></tr>`; }).join('')}</table><p class="tf">เฉลี่ย <b>${esc(gtx(r.gpa))}</b></p></section>`).reverse().join('')}</div>${ed() ? '<p class="small muted">กดที่วิชาเพื่อแก้เกรด</p>' : ''}</div><div class="df"><button class="btn" id="pr">${ic('prn')} พิมพ์</button></div>`;
+}
+function edit(i, j) {
+  const r = D.rows[i], g = r.g[j]; let v = '';
+  dlg.innerHTML = `<div class="dh"><div><h2>แก้เกรด ${esc(g.s)}</h2><p class="small muted">${esc(D.n)} · เทอม ${r.t}/${r.y}</p></div></div><div class="db">${B.live ? '' : '<div class="demo" style="border:0;border-radius:14px;margin-bottom:12px">โหมดทดสอบ ไม่มีผลกับเว็บเดิม</div>'}<p>เกรดตอนนี้ <b>${esc(g.g || 'ว่าง')}</b> เลือกเกรดใหม่</p><div class="gs">${['4', '3.5', '3', '2.5', '2', '1.5', '1', '0', 'ร', 'มส'].map(x => `<button data-v="${x}" ${x === g.g ? 'disabled' : ''} aria-pressed="false">${x}</button>`).join('')}</div>${BADG.includes(g.g) || !g.g ? '' : '<p class="small" style="color:var(--red)">วิชานี้มีเกรดแล้ว ตรวจให้แน่ใจก่อนเปลี่ยน</p>'}</div><div class="df"><button class="btn" id="bk">กลับ</button><button class="btn pri" id="sv" disabled>บันทึก</button></div>`;
+  dlg.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { v = b.dataset.v; dlg.querySelectorAll('[data-v]').forEach(z => { z.classList.toggle('on', z === b); z.setAttribute('aria-pressed', z === b); }); $('#sv').disabled = false; });
+  $('#bk').onclick = () => { if (!BUSY) show(); };
+  $('#sv').onclick = e => run(e.currentTarget, async () => { await api('edit', { id: r.id, s: g.s, old: g.g, v }); const s = D.sid; D = await api('student', { sid: s }); show(); toast('บันทึกแล้ว'); S.dirty = true; });
+}
+/* พิมพ์: 6 เทอมต่อหน้าเหมือนเว็บเดิม */
+const HD = 'โรงเรียนบาลีสาธิตศึกษา มจร วิทยาเขตเชียงใหม่';
+function paper(h) { $('#paper').innerHTML = h; setTimeout(() => print(), 60); }
+function printSt() {
+  const pg = []; for (let i = 0; i < D.rows.length; i += 6) pg.push(D.rows.slice(i, i + 6));
+  paper(pg.map(P => `<div class="pg"><h1>รายงานผลการเรียนรายบุคคล</h1><p>${HD}</p><p><b>${esc(D.n)}</b> &nbsp; รหัส ${D.sid} &nbsp; ชั้น ${esc(D.c)} ปีการศึกษา ${D.y}</p><p>${[['ม.1–ม.3', D.L], ['ม.4–ม.6', D.U]].filter(x => x[1]).map(x => `เกรดเฉลี่ยสะสม ${x[0]}: <b>${esc(gtx(x[1]))}</b>`).join(' &nbsp; ')}</p><div class="p2">${P.map(r => `<div><b>${esc(r.cls)} เทอม ${r.t}/${r.y}</b><table><tr><th>รหัสวิชา</th><th>หน่วยกิต</th><th>ผลการเรียน</th><th>ผลการแก้</th></tr>${r.g.map(g => { const e = g.o !== null && g.o !== g.g; return `<tr><td>${esc(g.s)}</td><td>${g.c}</td><td>${esc(e ? g.o : g.g)}</td><td>${e ? esc(g.g) : ''}</td></tr>`; }).join('')}<tr><th colspan="4">เกรดเฉลี่ย ${esc(gtx(r.gpa))}</th></tr></table></div>`).join('')}</div></div>`).join(''));
+}
+function printTr() { const t = S.tr; let n = 0; paper(`<h1>รายงานนักเรียนที่ค้างผลการเรียน ชั้น ${t.lv} ปีการศึกษา ${t.y}</h1><p>${HD} · ค้าง ${t.list.length} จาก ${t.all}</p><table><thead><tr><th>ที่</th><th>รหัส</th><th>ชื่อ-สกุล</th><th>ห้อง</th><th>วิชาที่ค้าง</th><th>รวม</th></tr></thead>${t.list.map(x => { const o = {}; x.s.forEach(q => { const k = q[1] + '/' + q[0]; (o[k] = o[k] || []).push(q[3] + ' (' + q[5] + ')'); }); return `<tr><td>${++n}</td><td>${x.i}</td><td class="l">${esc(x.n)}</td><td>${esc(x.c)}</td><td class="l">${Object.keys(o).map(k => `<b>เทอม ${k}:</b> ${esc(o[k].join(', '))}`).join('<br>')}</td><td>${x.s.length} วิชา</td></tr>`; }).join('')}</table>`); }
+
+/* ---------- วาดหน้า ---------- */
+function head() {
+  const t = $('#test'); t.hidden = !B || B.live; if (B && !B.live) t.innerHTML = `<span>โหมดทดสอบ · แก้เกรดจริงในเว็บเดิมเท่านั้น</span><span class="muted">ข้อมูลล่าสุด ${esc(when(B.sync))}</span>`;
+  const m = $('#me'); m.hidden = !B; if (B) m.textContent = B.me.name + (B.me.admin ? ' · แอดมิน' : B.me.editor ? ' · ฝ่ายวิชาการ' : ' · ครู');
+}
+function draw() {
+  head(); document.body.style.zoom = S.fs ? 1.15 : ''; const nav = B ? pages() : [];
+  if (B && !nav.some(p => p[0] === S.pg)) S.pg = 'find';
+  $('#tabs').innerHTML = nav.map(p => `<button data-go="${p[0]}" class="${p[0] === S.pg ? 'on' : ''}">${p[1]}</button>`).join('');
+  $('#bnav').style.gridTemplateColumns = `repeat(${nav.length || 1},1fr)`; $('#bnav').innerHTML = nav.map(p => `<button data-go="${p[0]}" class="${p[0] === S.pg ? 'on' : ''}"><span>${ic(p[0])}</span>${p[1]}</button>`).join('');
+  app.innerHTML = B ? V[S.pg]() : LOGIN ? `<div class="card" style="text-align:center;max-width:520px;margin-inline:auto"><h2>เข้าสู่ระบบก่อนดูผลการเรียน</h2><p class="muted" style="margin:8px 0 16px">สำหรับครูและบุคลากร ใช้บัญชี LINE เดียวกับระบบลงเวลา</p><a class="btn line" id="li" href="${NFC}?next=grades&p=${S.pg}">เข้าสู่ระบบด้วย LINE</a></div>` : FAIL ? `<div class="card"><div class="err">${esc(FAIL)}</div><br><button class="btn" id="re">ลองใหม่</button></div>` : `<div class="card">${wait('กำลังโหลดรายชื่อ')}</div>`;
+}
+function go(p) { S.pg = p; try { history.replaceState(null, '', '#' + p); } catch (e) {} draw(); scrollTo(0, 0); if (p === 'imp' && !S.H) hist(); if (p === 'adm') { S.I = null; S.tb === 'log' ? logs() : S.tb === 'iss' && iss(); } }
+const res = () => { $('#res').innerHTML = listHtml(); };
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-e]'); if (!t) return; const d = t.dataset;
+  if (d.go) return go(d.go); if (d.s) return open(d.s); if ('x0' in d) return BUSY || dlg.close(); if (d.e) { const [i, j] = d.e.split(','); return edit(+i, +j); }
+  if (d.c) { S.y = S.dy; S.q = ''; S.st = ''; S.n = 40; S.c = d.c; return go('find'); }
+  if (d.tb) { S.tb = d.tb; draw(); if (d.tb === 'log') logs(); if (d.tb === 'iss' && !S.I) iss(); return; }
+  if (d.u) { if (confirm('ย้อนการนำเข้านี้?\nเกรดที่มีคนแก้หลังจากนั้นจะไม่ถูกแตะ')) run(t, async () => { const r = await api('undo', { id: d.u }); toast('ย้อนแล้ว ' + (r.rows + r.removed) + ' แถว' + (r.skip ? ' · ไม่แตะ ' + r.skip + ' ช่องที่แก้ภายหลัง' : '')); S.files = []; await hist(); await load(); }); return; }
+  const f = { more: () => { S.n += 100; res(); }, re: load, tg: () => run(t, async () => { S.tr = await api('track', { lv: S.tl, y: S.ty }); BUSY = false; draw(); }), tp: printTr, pr: () => { printSt(); api('student', { sid: D.sid, print: true }).catch(x => toast(x.message)); }, go: () => run(t, commit), clr: () => { S.files = []; drawI(); },
+    fs: () => { S.fs = S.fs ? 0 : 1; LS.set('gr_fs', S.fs ? '1' : ''); draw(); }, syn: () => run(t, async () => { const r = await api('sync'); await load(); draw(); toast(r.rows + r.added + r.removed ? 'ดึงแล้ว เปลี่ยน ' + (r.rows + r.added + r.removed) + ' แถว' : 'ข้อมูลตรงกับเว็บเดิมแล้ว'); }),
+    rst: () => confirm('ล้างผลทดสอบทั้งหมด?\nเว็บใหม่จะกลับไปเหมือนเว็บเดิมทุกแถว เว็บเดิมไม่ถูกแตะ') && run(t, async () => { await api('reset'); S.files = []; S.H = null; await load(); draw(); toast('ล้างผลทดสอบแล้ว'); }) }[t.id]; if (f) f();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-e]')) e.target.click(); });
+let qt; document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; S.n = 40; clearTimeout(qt); qt = setTimeout(res, 150); } });
+document.addEventListener('change', e => {
+  const t = e.target, v = t.value, k = { fy: 'y', fc: 'c', fs2: 'st', dy: 'dy', tl: 'tl', ty: 'ty' }[t.id];
+  if (k) { S[k] = v; S.n = 40; if (k === 'y') { const cl = B.list.some(x => x.t.some(z => (!v || z[0] === v) && (z[2] === S.c || z[2].startsWith(S.c + '/')))); if (!cl) S.c = ''; } if (k === 'tl' || k === 'ty') { S.tr = null; } draw(); }
+  if (t.id === 'xl' && t.files.length) pick(t.files); if (t.dataset.x) S.files[+t.dataset.f].ch[t.dataset.x] = t.checked;
+  if (t.id === 'lk') { S.lk = v; logs(); } if (t.id === 'lq') { S.lq = v; logs(); }
+});
+dlg.addEventListener('cancel', e => { if (BUSY) e.preventDefault(); }); dlg.addEventListener('click', e => { if (e.target === dlg && !BUSY) dlg.close(); });
+dlg.addEventListener('close', () => { if (S.dirty) { S.dirty = false; load(); } });
+addEventListener('beforeunload', e => { if (S.files.some(f => f.st === 'ok' && work(f)) || BUSY) e.preventDefault(); });
+S.pg = (/^#([a-z]{1,8})$/.exec(location.hash) || [])[1] || 'find'; if (!PG.some(p => p[0] === S.pg)) S.pg = 'find';
+load().then(() => { if (B && (S.pg === 'imp' || S.pg === 'adm')) go(S.pg); });
+}
+</script>
+</body>
+</html>

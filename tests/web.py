@@ -1,0 +1,67 @@
+# เปิดหน้าเว็บกับเซิร์ฟเวอร์จำลองในเบราว์เซอร์ · ข้อมูลสมมติ · ต้องมี playwright
+import os, sys, json, re, tempfile, http.server, threading, functools, shutil, subprocess
+from playwright.sync_api import sync_playwright
+D = os.path.dirname(os.path.abspath(__file__)); T = tempfile.mkdtemp(); bad = 0; SHOT = os.environ.get('SHOT')
+shutil.copytree(D + '/../docs', T, dirs_exist_ok=True)
+rd = lambda p: open(D + '/' + p, encoding='utf8').read(); js = lambda s: json.dumps(s, ensure_ascii=False).replace('</', '<\\/')
+seed = '''
+const F=['สามเณรกล้า','สามเณรขวัญ','สามเณรคำ','พระจันทร์','สามเณรชัย','สามเณรดี'],N=['ใจดี','มีสุข','รักเรียน','กล้าหาญ','ยิ้มแย้ม','ทองดี'],SB=['ท','ค','ว','ส','อ','พ','ศ','ง','บ'],O=[['RecordID','FileID','StudentID','FirstName','LastName','Class','Year','Term','GradesJSON','HasIssue']];
+const V=['4','3.5','3','2.5','2','1.5','1'];let id=0;for(let i=0;i<54;i++){const lv=i%6+1,rm=i%9<5?1:2;for(let k=0;k<Math.min(lv,3)+(lv>3?lv-3:0);k++){const y=2569-k,l=lv-k;if(l<1)break;for(const t of [1,2]){const blank=y===2569&&t===2;const g=SB.map((s,j)=>({s:' '+s+' '+(l<4?2:3)+((l-1)%3+1)+'10'+t,c:j%3?1:1.5,g:blank?'':(i*7+j*3+k+t)%23===0?'ร':V[(i+j*2+k)%7]}));if(i%8===0&&k===0&&t===1)Object.assign(g[1],{g:'2',g_orig:'ร'});O.push(['r'+id++,'f',String(66000001+i),F[i%6],N[(i>>1)%6]+'ที่'+(i+1),'ม.'+l+'/'+rm,String(y),String(t),JSON.stringify(g),'No']);}}}
+const U={a:{key:'1',name:'พระแอดมิน ทดสอบ',role:'admin'},b:{key:'2',name:'นางวิชาการ ใจงาม',role:'teacher'},c:{key:'3',name:'นายครู ทั่วไป',role:'teacher'}};
+const old={GradesDB:O,EditLogs:[['Timestamp','StudentID','StudentName','LogDetail'],['2026-05-26 10:00:00','66000001','x','เทอม 1/2568 เปลี่ยน']],UploadedFiles:[['FileID','FileName','Class','Year','UploadDate']],mod:1};
+const g=makeGas({'สิทธิ์':[['ชื่อ',''],['นางวิชาการ ใจงาม','']]},p=>({ok:true,me:U[p.sess[0]]||null}),old);'''
+shim = '<script>' + rd('mock.js') + '{' + seed + 'const A=loadGas(' + js(rd('../apps-script/Grades.gs')) + ''',g.env);A.setup();window.G=g;window.print=()=>{window.P=(window.P||0)+1};
+window.fetch=(u,o)=>new Promise(ok=>setTimeout(()=>ok({json:async()=>JSON.parse(A.doPost({postData:{contents:o.body}}))}),40));}</script>'''
+h = open(T + '/index.html', encoding='utf8').read(); h = re.sub(r"const API = '[^']*'", "const API = 'x'", h).replace('<body>', '<body>' + shim, 1); open(T + '/index.html', 'w', encoding='utf8').write(h)
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+s = http.server.ThreadingHTTPServer(('127.0.0.1', 8792), functools.partial(Q, directory=T)); threading.Thread(target=s.serve_forever, daemon=True).start()
+def ok(n, c, x=''):
+    global bad; bad += not c; print(('✓ ' if c else '✗ ') + n + ('' if c else ' → ' + str(x)))
+# ไฟล์ SGS จำลอง (ม.1/1 ปี 2569) สร้างด้วยตัวเขียน xls จริง
+gen = r'''const X=require(process.argv[2]);const S=['ท','ค','ว','ส','อ','พ','ศ','ง','บ'];const wb=X.utils.book_new();const F=['สามเณรกล้า','สามเณรขวัญ','สามเณรคำ','พระจันทร์','สามเณรชัย','สามเณรดี'],N=['ใจดี','มีสุข','รักเรียน','กล้าหาญ','ยิ้มแย้ม','ทองดี'];
+for(const t of [1,2]){const a=[['แบบรายงานระดับผลการเรียนระดับมัธยมศึกษาตอนต้น'],['ภาคเรียนที่ '+t+'     ปีการศึกษา  2569'],['โรงเรียน'],['ชั้นมัธยมศึกษาปีที่ 1/1   อาจารย์ที่ปรึกษา'],[],['ที่','รหัส'],['','ประจำตัว'],['','','รหัสสาระการเรียนรู้','',...S.map(s=>' '+s+' 2110'+t)],['','','จำนวนหน่วยกิต','',...S.map((_,j)=>j%3?1:1.5)]];let n=0;for(let i=0;i<54;i+=6){if(i%9>=5)continue;a.push([++n,66000001+i,F[i%6],N[(i>>1)%6]+'ที่'+(i+1),...S.map((_,j)=>t===1&&i===0&&j===1?'ร':t===1&&i===0&&j===2?1:t===2?(j===0?0:3):'')]);}a.push([++n,'','สามเณรไร้รหัส','ทดสอบ',...S.map(()=>2)]);X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(a),'1.1(เทอม '+t+')');if(t===1)X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['แบบรายงานจำนวนชั่วโมงเรียน']]),'เวลาเรียน');}
+require('fs').writeFileSync(process.argv[3],X.write(wb,{type:'buffer',bookType:'biff8'}));'''
+open(T + '/gen.js', 'w').write(gen); XL = T + '/เกรดม.1.1.xls'; subprocess.run(['node', T + '/gen.js', T + '/xlsx.full.min.js', XL], check=True)
+with sync_playwright() as p:
+    b = p.chromium.launch(); U = 'http://127.0.0.1:8792/'
+    def shot(pg, n):
+        if SHOT: pg.screenshot(path=f'{SHOT}/{n}.png')
+    def page(who, w=390, hh=844, hash=''):
+        c = b.new_context(viewport={'width': w, 'height': hh}); pg = c.new_page(); pg.err = []; pg.on('pageerror', lambda e: pg.err.append(str(e))); pg.on('dialog', lambda d: d.accept())
+        if who: pg.add_init_script(f"localStorage.setItem('nfc_sess','{who}'.repeat(48))")
+        pg.goto(U + hash); return pg
+    wide = lambda pg: pg.evaluate('document.documentElement.scrollWidth-innerWidth') > 0
+    pg = page(''); ok('ยังไม่ล็อกอิน เห็นปุ่ม LINE ไปล็อกอินแล้วกลับ', 'next=grades' in pg.get_attribute('#li', 'href')); shot(pg, 'login')
+    for w in (360, 390, 768, 1280):
+        for who, n in (('a', 5), ('b', 5), ('c', 3)):
+            pg = page(who, w); pg.wait_for_selector('.st'); P = pg.evaluate("[...new Set([...document.querySelectorAll('#tabs [data-go]')].map(x=>x.dataset.go))]"); over = []
+            for z in P:
+                pg.evaluate("n=>document.querySelector(`#tabs [data-go=\"${n}\"]`).click()", z); pg.wait_for_timeout(130)
+                if wide(pg): over.append(z)
+                if who == 'a' and w in (390, 1280): shot(pg, f'{z}-{w}')
+            if n == 5:
+                for z in ('iss', 'sys'):
+                    pg.click(f'[data-tb={z}]'); pg.wait_for_timeout(130); over += [z] if wide(pg) else []
+            ok(f'{w}px สิทธิ์ {who}: {len(P)} หน้า ไม่ล้นจอ', not pg.err and not over and len(P) == n, (pg.err, over, P)); pg.context.close()
+    pg = page('c'); pg.wait_for_selector('.st'); pg.fill('#q', '66000009'); pg.wait_for_function("document.querySelectorAll('.st').length===1"); pg.click('.st'); pg.wait_for_selector('.tc'); shot(pg, 'student-390')
+    ok('ครูเปิดดูได้ แต่แก้ไม่ได้', pg.locator('.tc').count() >= 1 and pg.locator('.ed').count() == 0); ok('หน้าต่างผลการเรียนไม่ล้นจอ', pg.evaluate("dlg.scrollWidth<=dlg.clientWidth"), ''); ok('ผลแก้แสดงคู่ค่าเดิม', pg.locator('.gn').first.inner_text() == '2')
+    pg.click('#pr'); pg.wait_for_timeout(200); ok('พิมพ์ได้และลง Log', pg.evaluate("window.P===1 && G.S['Log การดู'].d.some(r=>r[2]==='พิมพ์ผลการเรียน')"))
+    pg.emulate_media(media='print'); pg.pdf(path=T + '/p.pdf', prefer_css_page_size=True); n = open(T + '/p.pdf', 'rb').read().count(b'/Type /Page\n'); ok('พิมพ์รายบุคคลพอดี 1 หน้า', n == 1, n)
+    if SHOT: shutil.copy(T + '/p.pdf', SHOT + '/print.pdf')
+    pg = page('c'); pg.wait_for_selector('.st'); pg.click('#bnav [data-go=track]'); pg.click('#tg'); pg.wait_for_selector('.tk, .empty'); pg.click('.tk summary'); shot(pg, 'track2-390'); ok('รายงานติดตาม', pg.locator('.tk').count() > 0 and not pg.err, pg.err); pg.click('#tp'); pg.wait_for_timeout(120); ok('พิมพ์รายงานติดตาม', pg.evaluate("document.querySelectorAll('#paper tr').length") > 1)
+    pg.click('#bnav [data-go=dash]'); pg.locator('.two .card').nth(1).locator('.br').first.click(); ok('กดห้องแล้วไปรายชื่อห้องนั้น', pg.input_value('#fc') == 'ม.1/1' and pg.locator('.st').count() > 0)
+    # นำเข้า
+    pg = page('b', hash='#imp'); pg.wait_for_selector('#xl'); pg.evaluate("document.querySelector('#xl').k=2"); pg.wait_for_function("document.querySelector('#hs').innerText.includes('ยังไม่มี')"); ok('ช่องเลือกไฟล์ไม่ถูกสร้างใหม่ตอนประวัติโหลด', pg.evaluate("document.querySelector('#xl').k===2")); before = pg.evaluate("JSON.stringify(G.old.GradesDB)"); pg.set_input_files('#xl', XL); pg.wait_for_selector('.fc h3'); t = pg.inner_text('.fc'); shot(pg, 'import-390')
+    ok('อ่านห้องและปีจากไฟล์เอง + คงผลที่แก้ + กันคนไม่มีรหัส', 'ม.1/1 ปี 2569' in t and 'คงผลที่แก้ในเว็บ 1' in t and 'ไม่นำเข้า 2' in t and 'ให้ตัดสิน 1' in t, t)
+    ok('โหลดประวัติเสร็จ ช่องเลือกไฟล์เป็นตัวเดิม', pg.evaluate("(async()=>{const x=document.querySelector('#xl');x.k=1;for(let i=0;i<8;i++)await new Promise(r=>setTimeout(r,60));return document.querySelector('#xl').k===1})()"))
+    pg.click('#go'); pg.wait_for_selector('text=บันทึกแล้ว'); g0 = "JSON.parse(G.S.GradesDB.d.find(r=>r[2]==='66000001'&&r[6]==='2569'&&r[7]==='%s')[8])[%d]"
+    ok('บันทึก: เทอม 2 เข้า เกรด 0 ไม่หาย เทอม 1 ที่แก้ไว้ยังอยู่', pg.evaluate(g0 % (2, 0))['g'] == '0' and pg.evaluate(g0 % (1, 1))['g'] == '2', pg.evaluate(g0 % (2, 0))); ok('ชีตเว็บเดิมไม่เปลี่ยน', pg.evaluate("JSON.stringify(G.old.GradesDB)") == before)
+    pg.wait_for_timeout(300); pg.set_input_files('#xl', XL); pg.wait_for_selector('.fc h3'); pg.wait_for_timeout(100); ok('อัปซ้ำ เหลือแค่ข้อที่เลือกคงไว้', 'เกรดใหม่' not in pg.inner_text('.fc'), pg.inner_text('.fc')); pg.click('#clr'); pg.click('[data-u]'); pg.wait_for_selector('text=ย้อนแล้ว'); pg.wait_for_timeout(200); ok('ย้อนจากหน้าเว็บ', pg.evaluate(g0 % (2, 0))['g'] == '', pg.evaluate(g0 % (2, 0)))
+    # แก้เกรด
+    pg.click('#bnav [data-go=find]'); pg.fill('#q', '66000001'); pg.wait_for_function("document.querySelectorAll('.st').length===1"); pg.click('.st'); pg.wait_for_selector('.ed'); pg.click('.ed >> nth=0'); shot(pg, 'edit-390'); pg.click('.gs [data-v="4"]:not([disabled]), .gs [data-v="3"]'); pg.click('#sv'); pg.wait_for_selector('text=บันทึกแล้ว'); ok('แก้เกรดจากหน้าเว็บและลง Log', pg.evaluate("G.S['Log การแก้ไข'].d.some(r=>r[2]==='แก้เกรด'&&r[1]==='นางวิชาการ ใจงาม')") and not pg.err, pg.err)
+    pg.click('[data-x0]'); pg.click('#bnav [data-go=adm]'); pg.wait_for_selector('.lg'); ok('ดูประวัติ', 'แก้เกรด' in pg.inner_text('#app')); pg.click('[data-tb=sys]'); ok('หัวหน้าฝ่ายไม่เห็นปุ่มล้างผลทดสอบ', pg.locator('#rst').count() == 0 and pg.locator('#syn').count() == 1)
+    pg = page('a', hash='#adm'); pg.wait_for_selector('.seg'); pg.click('[data-tb=sys]'); pg.click('#rst'); pg.wait_for_selector('text=ล้างผลทดสอบแล้ว'); ok('แอดมินล้างผลทดสอบ', not pg.err, pg.err)
+    pg.evaluate("(()=>{const r=G.old.GradesDB[1],x=JSON.parse(r[8]);x[0].g='1';r[8]=JSON.stringify(x);G.old.mod=9})()"); pg.click('#syn'); pg.wait_for_selector('text=เปลี่ยน 1 แถว'); ok('แก้ในเว็บเดิม แล้วกดดึง เว็บใหม่ตาม', True)
+    b.close()
+s.shutdown(); sys.exit(1 if bad else 0)
