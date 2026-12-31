@@ -6,9 +6,9 @@
 <title>ระบบผลการเรียน — โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
 <meta name="theme-color" content="#1f4e8c">
 <meta name="robots" content="noindex">
-<link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.json?v=2">
 <style>
 @font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(fonts/mitr-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
@@ -131,7 +131,7 @@ button.hzc:hover{outline:2.5px solid var(--p);outline-offset:1px}.hzk:hover,.hzv
 <dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
 <script>{
 const API = 'https://script.google.com/macros/s/AKfycbxgEplN9zLRlokbp8sJPrrAgh5t3zQUpO--EvYXBmR4oICNW-7YE6GHtlO1_H9huOMW/exec';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
-const NFC = '/nfc-attendance/', VER = '2570-01-01a';
+const NFC = '/nfc-attendance/', VER = '2570-01-01b';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
