@@ -33,13 +33,13 @@ with sync_playwright() as p:
         pg.goto(U + hash); return pg
     wide = lambda pg: pg.evaluate('document.documentElement.scrollWidth-innerWidth') > 0
     pg = page(''); ok('ยังไม่ล็อกอิน เห็นปุ่ม LINE ไปล็อกอินแล้วกลับ', 'next=grades' in pg.get_attribute('#li', 'href')); shot(pg, 'login')
-    for w in (360, 390, 768, 1280):
+    for w in (360, 390, 768, 1024, 1366):
         for who, n in (('a', 5), ('b', 5), ('c', 3)):
             pg = page(who, w); pg.wait_for_selector('.st'); P = pg.evaluate("[...new Set([...document.querySelectorAll('#tabs [data-go]')].map(x=>x.dataset.go))]"); over = []
             for z in P:
                 pg.evaluate("n=>document.querySelector(`#tabs [data-go=\"${n}\"]`).click()", z); pg.wait_for_timeout(130)
                 if wide(pg): over.append(z)
-                if who == 'a' and w in (390, 1280): shot(pg, f'{z}-{w}')
+                if who == 'a' and w in (390, 1366): shot(pg, f'{z}-{w}')
             if n == 5:
                 for z in ('iss', 'sys'):
                     pg.click(f'[data-tb={z}]'); pg.wait_for_timeout(130); over += [z] if wide(pg) else []
@@ -51,6 +51,19 @@ with sync_playwright() as p:
     if SHOT: shutil.copy(T + '/p.pdf', SHOT + '/print.pdf')
     pg = page('c'); pg.wait_for_selector('.st'); pg.click('#bnav [data-go=track]'); pg.click('#tg'); pg.wait_for_selector('.tk, .empty'); pg.click('.tk summary'); shot(pg, 'track2-390'); ok('รายงานติดตาม', pg.locator('.tk').count() > 0 and not pg.err, pg.err); pg.click('#tp'); pg.wait_for_timeout(120); ok('พิมพ์รายงานติดตาม', pg.evaluate("document.querySelectorAll('#paper tr').length") > 1)
     pg.click('#bnav [data-go=dash]'); pg.locator('.two .card').nth(1).locator('.br').first.click(); ok('กดห้องแล้วไปรายชื่อห้องนั้น', pg.input_value('#fc') == 'ม.1/1' and pg.locator('.st').count() > 0)
+    # จอคอม: สองแบบ
+    pg = page('b', 1536, 864); pg.wait_for_selector('.sp .st'); shot(pg, 'd-split0'); ok('คอม: เปิดมาเป็นแบบทีละรูป มีสรุปด้านขวา', 'สรุปรายชื่อ' in pg.inner_text('#pane'))
+    pg.click('.ps .st >> nth=2'); pg.wait_for_selector('#pane .tc'); shot(pg, 'd-split'); n1 = pg.inner_text('#pane h2'); ok('กดชื่อ เกรดขึ้นฝั่งขวา ไม่เปิดหน้าต่าง', not pg.evaluate('dlg.open') and pg.locator('.ps .st.on').count() == 1 and n1 in pg.inner_text('.ps .st.on'))
+    pg.evaluate("(()=>{const f=window.fetch;let k=0;window.fetch=(u,o)=>{const w=o.body.includes('\"student\"')&&k++===0?700:20;return new Promise(r=>setTimeout(r,w)).then(()=>f(u,o))}})()"); pg.click('.ps .st >> nth=4'); pg.click('.ps .st >> nth=5'); pg.wait_for_timeout(1100); ok('กดเร็วสองชื่อ แสดงคนที่กดล่าสุด', pg.inner_text('#pane h2') == pg.inner_text('.ps .st >> nth=5').split('\n')[0], pg.inner_text('#pane h2'))
+    pg.evaluate("document.querySelector('.ps').scrollTop=300"); pg.click('#pane .ed >> nth=0'); pg.wait_for_selector('.gs'); pg.click('.gs button:not([disabled]) >> nth=1'); pg.click('#sv'); pg.wait_for_selector('text=บันทึกแล้ว'); pg.wait_for_timeout(500); ok('แก้เกรดในแบบทีละรูป: ปิดหน้าต่าง อยู่คนเดิม รายชื่อไม่เด้งขึ้นบน', not pg.evaluate('dlg.open') and pg.locator('#pane .tc').count() > 0 and pg.evaluate("document.querySelector('.ps').scrollTop") == 300 and not pg.err, (pg.evaluate("document.querySelector('.ps').scrollTop"), pg.err))
+    pg.click('[data-v2=table]'); pg.wait_for_selector('.tt tbody tr'); shot(pg, 'd-table'); ok('สลับเป็นแบบทั้งห้อง', pg.locator('.sp').count() == 0 and pg.locator('.tt tbody tr').count() == 40 and not wide(pg)); pg.click('[data-o=g]'); v = pg.evaluate("[...document.querySelectorAll('.tt .gp')].slice(0,5).map(x=>+x.textContent)"); ok('กดหัวคอลัมน์แล้วเรียง', v == sorted(v, reverse=True), v)
+    pg.click('.tt tbody tr >> nth=1'); pg.wait_for_selector('dialog .tc'); shot(pg, 'd-dialog'); ok('กดแถวเปิดผลการเรียน', pg.evaluate("dlg.open && dlg.scrollWidth<=dlg.clientWidth")); pg.click('[data-x0]'); pg.click('#pl'); pg.wait_for_timeout(120); ok('พิมพ์รายชื่อ ครบทุกคน', pg.evaluate("document.querySelectorAll('#paper tr').length") == 55, pg.evaluate("document.querySelectorAll('#paper tr').length"))
+    pg.reload(); pg.wait_for_selector('.tt tbody tr'); ok('จำแบบที่เลือกไว้', True)
+    for z in ('dash', 'track', 'imp', 'adm'):
+        pg.click(f'#tabs [data-go={z}]'); pg.wait_for_timeout(250)
+        if z == 'track': pg.click('#tg'); pg.wait_for_selector('.tt')
+        shot(pg, 'd-' + z); ok(f'คอม หน้า {z} ไม่ล้น', not wide(pg) and not pg.err, pg.err)
+    pg.click('[data-tb=iss]'); pg.wait_for_timeout(200); shot(pg, 'd-iss'); pg.set_viewport_size({'width': 390, 'height': 844}); pg.click('#bnav [data-go=find]'); pg.wait_for_timeout(150); ok('ย่อเป็นมือถือ กลับเป็นรายการแบบมือถือ', pg.locator('.card .st').count() > 0 and pg.locator('.tt').count() == 0 and not wide(pg))
     # นำเข้า
     pg = page('b', hash='#imp'); pg.wait_for_selector('#xl'); pg.evaluate("document.querySelector('#xl').k=2"); pg.wait_for_function("document.querySelector('#hs').innerText.includes('ยังไม่มี')"); ok('ช่องเลือกไฟล์ไม่ถูกสร้างใหม่ตอนประวัติโหลด', pg.evaluate("document.querySelector('#xl').k===2")); before = pg.evaluate("JSON.stringify(G.old.GradesDB)"); pg.set_input_files('#xl', XL); pg.wait_for_selector('.fc h3'); t = pg.inner_text('.fc'); shot(pg, 'import-390')
     ok('อ่านห้องและปีจากไฟล์เอง + คงผลที่แก้ + กันคนไม่มีรหัส', 'ม.1/1 ปี 2569' in t and 'คงผลที่แก้ในเว็บ 1' in t and 'ไม่นำเข้า 2' in t and 'ให้ตัดสิน 1' in t, t)
