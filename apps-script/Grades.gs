@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2569-12-31d', TZ = 'Asia/Bangkok';
+const VER = '2569-12-31e', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -214,7 +214,14 @@ function lvl_(cls) { return /^ม\.[1-3]/.test(cls) ? 'L' : 'U'; }
 function real_(g) { return g.some(x => val_(x.g) !== ''); }
 function group_() {                                                              // รวมแถวเป็นรายรูปด้วยรหัส เรียงตามปี/เทอม
   const m = {}; rows_(DB).forEach(r => { if (!/^\d{8}$/.test(r[C.SID])) return; (m[r[C.SID]] = m[r[C.SID]] || []).push({ r, g: parse_(r) }); });
-  Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
+  unsent_(m); Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
+}
+/* ห้อง+เทอมที่ยังไม่มีใครได้เกรดเลย และยังมีคนที่ว่างทั้งแถว = ยังไม่อัปโหลดผลเทอมนั้น
+ * ร/มส ที่ติดมากับโครงแถว (ไฟล์ พ.ย. 2569) ไม่ใช่ผลจริง → ถือว่าว่างตอนแสดงผล ไม่แก้ชีต */
+function unsent_(m) {
+  const c = {}, all = [].concat.apply([], Object.keys(m).map(k => m[k])), key = x => [x.r[C.Y], x.r[C.T], x.r[C.CLS]].join('|');
+  all.forEach(x => { const q = c[key(x)] = c[key(x)] || { blank: 0, done: 0 }; if (!real_(x.g)) q.blank = 1; else if (x.g.some(o => ['', 'ร', 'มส'].indexOf(val_(o.g)) < 0)) q.done = 1; });
+  all.forEach(x => { const q = c[key(x)]; if (q.blank && !q.done) x.g = x.g.map(o => Object.assign({}, o, { g: '' })); });
 }
 /* ติด ร/มส ครบทุกวิชาทั้งเทอม (ผู้ใช้ตัดสิน 31 ธ.ค. 2569: สันนิษฐานว่าพักการเรียน)
  * ต่อเนื่องถึงเทอมล่าสุด = พัก (park) ไม่นับเป็นวิชาค้างและไม่คิดในเฉลี่ยสะสม · ติดทั้งเทอมแล้วกลับมาเรียนต่อ = full ยังนับว่าค้าง เพราะต้องแก้จริง */
