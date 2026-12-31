@@ -109,27 +109,43 @@ main,.hd{max-width:1680px}main{padding-inline:max(16px,1.8vw)}header{padding-inl
 .fr{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr)) auto auto;gap:10px;align-items:center;margin-bottom:12px}.fr input,.fr select{min-height:42px;padding:5px 12px}.ks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}.ks div{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:6px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:baseline;gap:10px}.ks b{font:500 26px/1.3 Mitr}.pb .ks{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .wr{border:var(--bw) solid var(--ink);border-radius:18px;overflow:auto;box-shadow:var(--sh);background:#fff;margin-bottom:16px}.tt{width:100%;border-collapse:collapse;font-size:15px}.tt th{background:var(--soft);font-size:13.5px;font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap;position:sticky;top:0}.tt th button{border:0;background:none;font-weight:600;padding:0;color:var(--pd);text-decoration:underline;text-underline-offset:3px}.tt td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}.tt .l{text-align:left}.tt .wrp{white-space:normal;line-height:1.75}.tt tbody tr:nth-child(even){background:#fafcff}.tt tr[data-s]{cursor:pointer}.tt tr[data-s]:hover{background:var(--pt)}.tt .gp{font-size:17px!important;line-height:1.2!important}.tt.fx{table-layout:fixed;min-width:1240px}.tt.fx th,.tt.fx td{padding-left:5px;padding-right:5px}.tt.fx td{overflow:hidden;text-overflow:ellipsis}.tt.fx td.b2{white-space:normal;line-height:1.7}.tt.fx .l b{display:inline}.tt .na{background:#f3f6fa;color:#b4bfce}.tag.pk{background:#e6e9ee;color:#48546a}.tt tr.pk .l b{color:var(--mute)}.tt .vb{border-left:1px solid var(--line)}.tt tr:last-child td{border-bottom:0}
 @media(min-width:1000px){.rm{columns:2;column-gap:26px}.rm .br{break-inside:avoid}.i2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.i2>.card{margin:0}.two.im{grid-template-columns:1.5fr 1fr}}
+/* ---- หน้าแรก ---- */
+.hza{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.hzm{display:grid;grid-template-columns:minmax(250px,.5fr) minmax(0,1fr);gap:16px;align-items:start}#app .hza .card,#app .hzm .card,#app .hzt{margin:0 0 16px}
+.hzt{display:grid;grid-template-columns:auto minmax(80px,1fr) auto auto auto;gap:18px;align-items:center}.hzt select{width:auto}.hzn{text-align:center;font-size:14px;line-height:1.2}.hzn b{display:block;font:500 28px/1.1 Mitr;color:var(--red)}
+.hzb{display:block;height:13px;border-radius:7px;background:var(--pt);overflow:hidden}.hzb i{display:block;height:100%;background:var(--red)}.hzg{height:18px;border-radius:9px}.hzg i{background:#2f8a5b}.hzp{text-align:right}
+.hzs{display:flex;gap:2px;height:24px;border-radius:7px;overflow:hidden;margin:12px 0 6px}.hzs i{min-width:3px}.hzk{display:grid;grid-template-columns:14px minmax(0,1fr) auto 40px;gap:10px;align-items:center;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:4px 6px}.hzk i{width:14px;height:14px;border-radius:4px}.hzk b{font-size:18px}.hzk small{text-align:right}
+.hzl0{background:#2f8a5b;color:#fff}.hzl1{background:#f0a79c;color:var(--ink)}.hzl2{background:#e07468;color:var(--ink)}.hzl3{background:#a92b2f;color:#fff}.hzl4{background:#5a0f19;color:#fff}.hzl5{background:#a3adbb;color:var(--ink)}
+.hzc0{background:#edf3f0}.hzc1{background:#fdeae7}.hzc2{background:#f6c3bb}.hzc3{background:#e58a7f}.hzc4{background:#bd3f3c;color:#fff}.hzc5{background:#7d1a24;color:#fff}.hzc9{background:#fff;border-style:dashed!important;color:var(--mute)}
+.hzmap{margin-top:12px}.hzr{display:grid;grid-template-columns:46px minmax(0,1fr);gap:6px;margin-bottom:6px;align-items:center}.hzh small{display:block;color:var(--mute)}.hzq{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.hzc{border:1px solid rgba(20,35,58,.12);border-radius:10px;padding:6px 1px;text-align:center;line-height:1.25;min-height:62px}.hzc small{display:block;font-size:12.5px;color:inherit}.hzc b{font-size:17px}
+button.hzc:hover{outline:2.5px solid var(--p);outline-offset:1px}.hzk:hover,.hzv:hover,.hzit:hover,button.hzin:hover{background:var(--soft)}.hzk:disabled,.hzv:disabled{opacity:1;cursor:default;background:none}
+.hzlg{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:13.5px;margin-top:12px}.hzlg i{display:inline-block;width:13px;height:13px;border-radius:4px;margin-right:6px;vertical-align:-1px;border:1px solid rgba(20,35,58,.12)}
+.hzrh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.hzsp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.hzd{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 4px;margin-top:12px}.hzd button{border:0;background:none;border-radius:12px;padding:6px 2px;text-align:center;font-size:13px;line-height:1.35;align-self:start;overflow-wrap:anywhere}.hzd button:hover{background:var(--pt)}.hzd i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 5px;font-style:normal;font-weight:700;font-size:17px}.hzd i.hzl5{font-size:13px}
+.hzj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:8px}.hzjr{background:var(--bg);border-radius:14px;padding:10px 12px}.hzjr h3{margin-bottom:6px}.hzv{display:grid;grid-template-columns:52px minmax(30px,1fr) 44px 86px;gap:10px;align-items:center;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:3px 6px}.hzv5{grid-template-columns:20px 70px minmax(30px,1fr) 44px 86px}.hzv .muted:last-child{text-align:right;white-space:nowrap}.hzv.on{background:var(--pt)}.hzv.on .hzb{background:#fff}
+#app .hzx{padding:12px 14px 6px}.hzi{border-top:1px solid var(--line)}.hzit{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;min-height:48px;border:0;background:none;text-align:left;padding:4px 2px}.hzo{font-style:normal;font-weight:700;text-align:center;border-radius:9px;padding:3px 0;background:#e6e9ee;color:#48546a}.hzo.r{background:var(--redt);color:#a32a2a}.hzo.y{background:var(--goldt);color:#6e4d00}.hzib{padding:0 2px 10px 54px}.hzin{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:6px 4px;font-size:14.5px;min-height:34px}.hzin small{color:var(--mute);text-align:right;flex:0 1 auto}.hzin span{flex:1 1 55%}.hzal{border:0;background:none;color:var(--p);font-weight:600;text-decoration:underline;padding:6px 4px;min-height:38px}
+.hzset{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--goldt);border-radius:12px;padding:6px 14px;margin-bottom:10px}
+@media(max-width:1250px){.hza{grid-template-columns:minmax(0,1fr)}}@media(max-width:900px){.hzm,.hzj{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.hzt{grid-template-columns:minmax(0,1fr) auto}.hzt>div:first-child{grid-column:1/-1}.hzn{text-align:left}.hzr{grid-template-columns:minmax(0,1fr)}.hzh{display:flex;gap:8px;align-items:baseline}.hzq{grid-template-columns:repeat(4,minmax(0,1fr))}.hzsp{margin-left:0}.hzd{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}.hzv{grid-template-columns:48px minmax(20px,1fr) 42px 82px;gap:8px}.hzv5{grid-template-columns:16px 66px minmax(16px,1fr) 42px 82px}}
 </style>
 <main id="app"></main>
 <nav class="bnav" id="bnav" aria-label="เมนู"></nav>
 <dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
 <script>{
 const API = 'https://script.google.com/macros/s/AKfycbxgEplN9zLRlokbp8sJPrrAgh5t3zQUpO--EvYXBmR4oICNW-7YE6GHtlO1_H9huOMW/exec';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
-const NFC = '/nfc-attendance/', VER = '2569-12-31e';
+const NFC = '/nfc-attendance/', VER = '2569-12-31f';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
 const M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const when = s => { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? +m[3] + ' ' + M[m[2] - 1] + ' ' + (+m[1] + 543) + ' ' + m[4] + ' น.' : s || ''; };
 const IC = {
-  find: '<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/>', dash: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', track: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.1"/>',
+  find: '<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/>', dash: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>', track: '<path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.1"/>',
   imp: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/>', adm: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>', prn: '<path d="M7 8V3h10v5M7 17H4V8h16v9h-3"/><path d="M7 14h10v7H7z"/>'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
 /* ---------- ข้อมูล / เซิร์ฟเวอร์ (ไม่เก็บเกรดไว้ในเครื่องผู้ใช้) ---------- */
 let B = null, FAIL = '', LOGIN = false, BUSY = false;
-const S = { pg: 'find', q: '', c: '', y: '', st: '', n: 40, dy: '', tl: 'ม.3', ty: '', tr: null, tb: 'log', lk: 'edit', lq: '', L: null, I: null, H: null, files: [], fs: +LS.get('gr_fs') || 0, v: LS.get('gr_view') || 'split', sid: '', o: '' };
+const S = { pg: 'dash', set: null, rm: '', hm: null, sl: '', sj: '', op: 'noid', q: '', c: '', y: '', st: '', n: 40, dy: '', tl: 'ม.3', ty: '', tr: null, tb: 'log', lk: 'edit', lq: '', L: null, I: null, H: null, files: [], fs: +LS.get('gr_fs') || 0, v: LS.get('gr_view') || 'split', sid: '', o: '' };
 const MQ = matchMedia('(min-width:1000px)'), wide = () => MQ.matches, split = () => wide() && S.v === 'split' && S.pg === 'find';
 const sess = () => LS.get('nfc_sess'), ed = () => !!B && B.me.editor;
 async function api(action, p) {
@@ -143,7 +159,7 @@ async function api(action, p) {
 async function load() {
   if (!sess()) { B = null; LOGIN = true; return draw(); }
   FAIL = ''; $('#upd').hidden = !B; if (!B) draw();
-  try { const r = await api('boot'); LOGIN = false; B = r; S.tr = null; if (!S.keep) { D = null; S.sid = ''; } S.keep = false; if (S.pg !== 'imp' && !dlg.open) draw(); else head(); } catch (e) { if (!LOGIN) { if (B) toast(e.message); else { FAIL = e.message; draw(); } } }
+  try { const r = await api('boot'); LOGIN = false; B = r; S.tr = null; S.hmS = true; S.hmL = ''; if (!S.keep) { D = null; S.sid = ''; } S.keep = false; if (S.pg !== 'imp' && !dlg.open) draw(); else head(); } catch (e) { if (!LOGIN) { if (B) toast(e.message); else { FAIL = e.message; draw(); } } }
   $('#upd').hidden = true;
 }
 let tt; const toast = t => { const e = $('#toast'); e.textContent = t; (dlg.open ? dlg : document.body).append(e); e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 4500); };
@@ -157,20 +173,21 @@ const btags = b => [['ร', b[0]], ['0', b[1]], ['มส', b[2]]].filter(x => x[
 const wait = t => `<p class="empty"><span class="spin"></span> ${t}</p>`;
 
 /* ---------- หน้า ---------- */
-const PG = [['find', 'ค้นหา'], ['dash', 'ภาพรวม'], ['track', 'ติดตาม'], ['imp', 'นำเข้า', ed], ['adm', 'จัดการ', ed]], pages = () => PG.filter(p => !p[2] || p[2]());
+const PG = [['dash', 'หน้าแรก'], ['find', 'ค้นหา'], ['track', 'ติดตาม'], ['imp', 'นำเข้า', ed], ['adm', 'จัดการ', ed]], pages = () => PG.filter(p => !p[2] || p[2]());
 function hits() {
   const q = S.q.trim().toLowerCase().replace(/\s+/g, ' ');
-  return B.list.filter(x => (!q || (x.n + ' ' + x.i).toLowerCase().includes(q)) && (S.y || S.c ? x.t.some(t => (!S.y || t[0] === S.y) && (!S.c || t[2] === S.c || t[2].startsWith(S.c + '/'))) : true) && (!S.st || S.st === stat(x)))
+  return B.list.filter(x => (!S.set || S.set.ids.has(x.i)) && (!q || (x.n + ' ' + x.i).toLowerCase().includes(q)) && (S.y || S.c ? x.t.some(t => (!S.y || t[0] === S.y) && (!S.c || t[2] === S.c || t[2].startsWith(S.c + '/'))) : true) && (!S.st || S.st === stat(x)))
     .sort((a, b) => a.y === b.y ? cs(a.c, b.c) || (a.i < b.i ? -1 : 1) : a.y < b.y ? 1 : -1);
 }
 const inY = x => { const t = x.t.filter(t => !S.y || t[0] === S.y); return S.y && t.length ? t[t.length - 1] : null; };               // ห้องในปีที่กรอง
 const where = x => { const t = inY(x); return t && t[2] !== x.c ? `${esc(t[2])} ปี ${t[0]} · ตอนนี้ ${esc(x.c)}` : `${esc(x.c)} ปี ${x.y}`; };
 const row = x => { const b = bad(x), on = split() && x.i === S.sid; return `<button class="st ${on ? 'on' : ''}" data-s="${x.i}" ${on ? 'aria-current="true"' : ''}><span><b>${esc(x.n)}</b><small>${x.i} · ${where(x)}${x.d ? ' ' + DUP : ''}</small></span><span class="sr">${x.k ? PK : x.x ? `<b class="gp">${x.x}</b>` : b.some(Boolean) ? btags(b) : `<small>${esc(x.w)}</small>`}</span></button>`; };
 const moreB = L => L.length > S.n ? `<div style="text-align:center;padding:12px"><button class="btn" id="more">แสดงเพิ่ม (เหลือ ${L.length - S.n})</button></div>` : '', none = '<p class="empty">ไม่พบชื่อหรือรหัสที่ค้นหา</p>';
-const listHtml = () => { const L = hits(); return `<div class="ch"><h2>${L.length.toLocaleString()} รูป/คน</h2><span class="small muted">ตัวเลขคือเฉลี่ยสะสม</span></div>${L.slice(0, S.n).map(row).join('') || none}${moreB(L)}`; };
+const listHtml = () => { const L = hits(); return `${setB()}<div class="ch"><h2>${L.length.toLocaleString()} รูป/คน</h2><span class="small muted">ตัวเลขคือเฉลี่ยสะสม</span></div>${L.slice(0, S.n).map(row).join('') || none}${moreB(L)}`; };
 const kpis = L => { const n = { ok: 0, bad: 0, park: 0 }; L.forEach(x => n[stat(x)]++); const w = L.reduce((a, x) => a + bad(x).reduce((p, q) => p + q, 0), 0), g = L.filter(x => stat(x) === 'ok' && x.x).map(x => +x.x); return `<div class="ks"><div><b>${L.length}</b>ทั้งหมด</div><div><b style="color:#23704a">${n.ok}</b>ไม่ค้าง</div><div><b style="color:var(--red)">${n.bad}</b>ค้างผลการเรียน</div><div><b style="color:var(--mute)">${n.park}</b>พักการเรียน</div><div><b>${w}</b>วิชาที่ค้าง</div><div><b>${g.length ? (g.reduce((a, v) => a + v, 0) / g.length).toFixed(2) : '–'}</b>เฉลี่ยผู้ไม่ค้าง</div></div>`; };
 const filt = (tag) => { const cl = uniq(B.list.flatMap(x => x.t.filter(t => !S.y || t[0] === S.y).map(t => t[2]))).sort(cs); return [`<input id="q" type="search" placeholder="ค้นชื่อหรือรหัส" value="${esc(S.q)}" aria-label="ค้นหา">`, `<select id="fy" aria-label="ปีการศึกษา">${opt(years(), S.y, 'ทุกปี')}</select><select id="fc" aria-label="ห้อง">${opt([...uniq(cl.map(c => c.split('/')[0])).map(c => [c, 'ทั้งชั้น ' + c]), ...cl], S.c, 'ทุกห้อง')}</select><select id="fs2" aria-label="สถานะ">${opt([['bad', 'ค้าง 0/ร/มส'], ['ok', 'ไม่ค้าง'], ['park', 'พักการเรียน']], S.st, 'ทุกสถานะ')}</select>`]; };
 const views = () => `<div class="vw" role="group" aria-label="รูปแบบการแสดง"><button data-v2="split" class="${S.v === 'split' ? 'on' : ''}" aria-pressed="${S.v === 'split'}">ทีละรูป</button><button data-v2="table" class="${S.v !== 'split' ? 'on' : ''}" aria-pressed="${S.v !== 'split'}">ทั้งห้อง</button></div>`;
+const setB = () => S.set ? `<div class="hzset"><span>กำลังดู <b>${esc(S.set.t)}</b></span><button class="btn sm" id="clrs">ดูทั้งหมด</button></div>` : '';
 /* แบบ "ทั้งห้อง": ตารางเกรดเฉลี่ยทุกเทอม · กดหัวคอลัมน์เพื่อเรียง */
 const ORD = { i: x => x.i, n: x => x.n, b: x => -bad(x).reduce((a, v) => a + v, 0), g: x => -(+x.x || 0) };
 const sorted = L => S.o ? L.slice().sort((a, b) => { const p = ORD[S.o](a), q = ORD[S.o](b); return typeof p === 'string' ? cs(p, q) : p - q; }) : L;
@@ -179,7 +196,7 @@ const terms = () => { const y = +(S.y || years()[0]); return [y - 2, y - 1, y].f
 const cell = (x, k) => { const t = x.t.find(z => z[0] + z[1] === k); return !t ? '<td class="vb na">–</td>' : `<td class="vb b2">${t[7] === 2 ? '<span class="tag pk" title="พักการเรียน">พัก</span>' : t[3] || btags([t[4], t[5], t[6]]) || '<span class="muted">ไม่ครบ</span>'}</td>`; };
 const LV = L => { const a = uniq(L.map(x => /^ม\.[1-3]/.test(x.c) ? 'ม.ต้น' : 'ม.ปลาย')); return a.length === 1 ? a[0] : ''; };
 const tableHtml = () => { const L = sorted(hits()), T = terms(), h = (k, t) => `<button data-o="${k}">${t}${S.o === k ? ' ▾' : ''}</button>`, no = '<span class="muted">–</span>';
-  return kpis(L) + (L.length ? `<div class="wr"><table class="tt fx"><colgroup><col style="width:3.4%"><col style="width:7.4%"><col style="width:17.7%"><col style="width:4.5%">${T.map(() => '<col style="width:7.8%">').join('')}<col style="width:6.7%"><col style="width:6.7%"><col style="width:6.8%"></colgroup><thead><tr><th>ที่</th><th>${h('i', 'รหัส')}</th><th class="l">${h('n', 'ชื่อ-สกุล')}</th><th>ห้อง</th>${T.map(k => `<th class="vb">เทอม ${k[4]}/${k.slice(0, 4)}</th>`).join('')}<th class="vb">${h('b', 'ค้าง ม.ต้น')}</th><th class="vb">${h('b', 'ค้าง ม.ปลาย')}</th><th class="vb">${h('g', 'เฉลี่ย' + (LV(L) || 'สะสม'))}</th></tr></thead><tbody>${L.slice(0, S.n).map((x, i) => { const y = inY(x), up = !/^ม\.[1-3]/.test(x.c); return `<tr data-s="${x.i}" tabindex="0" class="${x.k ? 'pk' : ''}"><td>${i + 1}</td><td>${x.i}</td><td class="l" title="${esc(x.n)}"><b>${esc(x.n)}</b>${x.d ? '<br>' + DUP : ''}</td><td>${esc(y ? y[2] : x.c)}</td>${T.map(k => cell(x, k)).join('')}<td class="vb b2">${btags(bad(x, 'L')) || no}</td><td class="vb b2 ${up ? '' : 'na'}">${btags(bad(x, 'U')) || no}</td><td class="vb">${x.x ? `<b class="gp">${x.x}</b>` : `<span class="muted">${x.w === 'พักการเรียน' ? 'พัก' : bad(x).some(Boolean) ? 'รอแก้' : esc(x.w)}</span>`}</td></tr>`; }).join('')}</tbody></table>${moreB(L)}</div>` : none); };
+  return setB() + kpis(L) + (L.length ? `<div class="wr"><table class="tt fx"><colgroup><col style="width:3.4%"><col style="width:7.4%"><col style="width:17.7%"><col style="width:4.5%">${T.map(() => '<col style="width:7.8%">').join('')}<col style="width:6.7%"><col style="width:6.7%"><col style="width:6.8%"></colgroup><thead><tr><th>ที่</th><th>${h('i', 'รหัส')}</th><th class="l">${h('n', 'ชื่อ-สกุล')}</th><th>ห้อง</th>${T.map(k => `<th class="vb">เทอม ${k[4]}/${k.slice(0, 4)}</th>`).join('')}<th class="vb">${h('b', 'ค้าง ม.ต้น')}</th><th class="vb">${h('b', 'ค้าง ม.ปลาย')}</th><th class="vb">${h('g', 'เฉลี่ย' + (LV(L) || 'สะสม'))}</th></tr></thead><tbody>${L.slice(0, S.n).map((x, i) => { const y = inY(x), up = !/^ม\.[1-3]/.test(x.c); return `<tr data-s="${x.i}" tabindex="0" class="${x.k ? 'pk' : ''}"><td>${i + 1}</td><td>${x.i}</td><td class="l" title="${esc(x.n)}"><b>${esc(x.n)}</b>${x.d ? '<br>' + DUP : ''}</td><td>${esc(y ? y[2] : x.c)}</td>${T.map(k => cell(x, k)).join('')}<td class="vb b2">${btags(bad(x, 'L')) || no}</td><td class="vb b2 ${up ? '' : 'na'}">${btags(bad(x, 'U')) || no}</td><td class="vb">${x.x ? `<b class="gp">${x.x}</b>` : `<span class="muted">${x.w === 'พักการเรียน' ? 'พัก' : bad(x).some(Boolean) ? 'รอแก้' : esc(x.w)}</span>`}</td></tr>`; }).join('')}</tbody></table>${moreB(L)}</div>` : none); };
 /* ฝั่งขวาตอนยังไม่เลือกใคร: สรุปของรายชื่อที่กรองอยู่ */
 const paneHtml = () => { if (D && D.sid === S.sid) return stHtml(false); if (S.sid) return wait('กำลังเปิดผลการเรียน');
   const L = hits(), o = {}; L.forEach(x => { const y = inY(x), k = y ? y[2] : x.y === years()[0] ? x.c : ''; if (!k) return; o[k] = o[k] || [0, 0]; o[k][0]++; if (stat(x) === 'bad') o[k][1]++; });
@@ -193,13 +210,7 @@ const V = {
     if (wide()) return `<div class="fr">${q}${f}${views()}<button class="btn sm" id="pl">${ic('prn')} พิมพ์รายชื่อ</button></div><div id="res">${tableHtml()}</div>`;
     return `<div class="card"><div class="flt">${q}${f}</div><div id="res">${listHtml()}</div></div>`;
   },
-  dash() {
-    const ys = years(), y = S.dy = ys.includes(S.dy) ? S.dy : ys[0], P = B.list.map(x => ({ x, t: x.t.filter(t => t[0] === y) })).filter(p => p.t.length), g = {}, r = {};
-    P.forEach(p => { const c = p.t[p.t.length - 1][2], b = p.t.some(t => t[7] !== 2 && t[4] + t[5] + t[6]); [[g, c.split('/')[0]], [r, c]].forEach(([o, k]) => { o[k] = o[k] || [0, 0]; o[k][0]++; if (b) o[k][1]++; }); });
-    const off = P.filter(p => p.t.every(t => t[7] === 2)).length, n = P.length, k = Object.values(g).reduce((a, v) => a + v[1], 0), w = [4, 5, 6].map(i => P.reduce((a, p) => a + p.t.reduce((z, t) => z + (t[7] === 2 ? 0 : t[i]), 0), 0));
-    return `<div class="ch"><h2>ปีการศึกษา</h2><select id="dy" style="width:auto">${opt(ys, y)}</select></div><div class="kp k5"><div class="k"><b>${n}</b>ทั้งหมด</div><div class="k"><b style="color:#23704a">${n - k - off}</b>ไม่ค้าง ${pc(n - k - off, n)}%</div><div class="k"><b style="color:var(--red)">${k}</b>ค้าง ${pc(k, n)}%</div><div class="k"><b style="color:var(--mute)">${off}</b>พักการเรียนทั้งปี</div><div class="k"><b>${w[0] + w[1] + w[2]}</b>วิชาที่ค้าง ${btags(w)}</div></div>
-      <div class="two"><div class="card"><h2>แยกตามชั้น</h2><p class="small muted">กดเพื่อดูรายชื่อ</p>${barsHtml(g)}</div><div class="card"><h2>แยกตามห้อง</h2><p class="small muted">กดเพื่อดูรายชื่อ</p><div class="rm">${barsHtml(r)}</div></div></div><p class="small muted">นับเฉพาะเทอมที่มีเกรดแล้ว · พักการเรียน = ติด ร/มส ครบทุกวิชาทั้งเทอมและไม่มีเกรดหลังจากนั้น (สันนิษฐาน)</p>`;
-  },
+  dash() { return homeHtml(); },
   track() {
     const ys = years(); if (!S.ty) S.ty = ys[0]; const t = S.tr;
     return `<div class="card"><div class="flt" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:720px"><select id="tl" aria-label="ชั้น">${opt([1, 2, 3, 4, 5, 6].map(n => 'ม.' + n), S.tl)}</select><select id="ty" aria-label="ปีการศึกษา">${opt(ys.map(y => [y, 'ปี ' + y]), S.ty)}</select><button class="btn pri" id="tg">ดูรายงาน</button></div>
@@ -220,6 +231,53 @@ const V = {
 };
 const byT = s => { const o = {}; s.forEach(q => { const k = 'เทอม ' + q[1] + '/' + q[0]; (o[k] = o[k] || []).push(q[3] + ' ' + q[5]); }); return Object.entries(o); };
 const who = i => { const x = B.list.find(z => z.i === i); return `<span class="tag">${esc(x ? x.n : '')} ${esc(i)}</span>`; };
+
+/* ---------- หน้าแรก ---------- */
+// ความหนัก: 0 ไม่ค้าง · 1–4 ยิ่งมากยิ่งเข้ม · 5 พักการเรียน
+const LVN = ['ไม่ค้าง', '1–2 วิชา', '3–5 วิชา', '6–9 วิชา', '10 วิชาขึ้นไป', 'พักการเรียน'], TINT = [[0, 'hzc0'], [1, 'hzc1'], [25, 'hzc2'], [45, 'hzc3'], [60, 'hzc4'], [75, 'hzc5']];
+const sum3 = t => t[4] + t[5] + t[6], pct = (a, n) => n ? Math.round(a / n * 100) : 0, tint = p => TINT.filter(t => p >= t[0]).pop()[1];
+const homeP = y => B.list.map(x => ({ x, t: x.t.filter(t => t[0] === y) })).filter(p => p.t.length).map(({ x, t }) => { const a = t.filter(q => q[7] !== 2), n = a.reduce((z, q) => z + sum3(q), 0); return { x, c: t[t.length - 1][2], n, l: !a.length ? 5 : n > 9 ? 4 : n > 5 ? 3 : n > 2 ? 2 : n ? 1 : 0, fix: t.reduce((z, q) => z + (q[8] || 0), 0) }; });
+const upTo = (x, y) => x.t.filter(t => t[0] <= y && t[7] !== 2).reduce((z, t) => z + sum3(t), 0);
+let SETS = {}; const setK = (k, t, ids) => { SETS[k] = { t, ids: new Set(ids) }; return `data-set="${k}"`; };
+const hzBar = (n, all) => `<span class="hzb"><i style="width:${pct(n, all)}%"></i></span><b class="hzp">${pct(n, all)}%</b><span class="muted small">${n} จาก ${all}</span>`;
+function homeHtml() {
+  const ys = years(), y = S.dy = ys.includes(S.dy) ? S.dy : ys[0], P = homeP(y), H = ed() && S.hm && S.hm.y === y ? S.hm : null, left = P.reduce((a, p) => a + p.n, 0), fix = P.reduce((a, p) => a + p.fix, 0); SETS = {};
+  if (S.rm && !P.some(p => p.c === S.rm)) S.rm = '';
+  const top = `<div class="card hzt"><div><h2>ความคืบหน้าการแก้ผลการเรียน</h2><p class="small muted">แก้แล้ว ${fix.toLocaleString()} จาก ${(fix + left).toLocaleString()} วิชา ในปี ${y}</p></div><div class="hzb hzg" role="img" aria-label="แก้แล้ว ${pct(fix, fix + left)}%"><i style="width:${pct(fix, fix + left)}%"></i></div><b class="hzp">${pct(fix, fix + left)}%</b><div class="hzn"><b>${left.toLocaleString()}</b>วิชาที่เหลือ</div><select id="dy" aria-label="ปีการศึกษา">${opt(ys.map(v => [v, 'ปี ' + v]), y)}</select></div>`;
+  const cn = LVN.map((_, i) => P.filter(p => p.l === i)), dist = `<div class="card"><h2>ค้างกี่วิชา</h2><p class="small muted">ทั้งหมด ${P.length} รูป/คน · กดเพื่อดูรายชื่อ</p><div class="hzs">${cn.map((a, i) => a.length ? `<i class="hzl${i}" style="flex:${a.length}"></i>` : '').join('')}</div>${cn.map((a, i) => `<button class="hzk" ${setK('l' + i, `${i && i < 5 ? 'ค้าง ' : ''}${LVN[i]} ปี ${y}`, a.map(p => p.x.i))} ${a.length ? '' : 'disabled'}><i class="hzl${i}"></i><span>${LVN[i]}</span><b>${a.length}</b><small class="muted">${pct(a.length, P.length)}%</small></button>`).join('')}</div>`;
+  const left2 = `${top}<div class="hzm">${dist}<div class="card" id="hzroom">${S.rm ? roomHtml(P) : mapHtml(P, H)}</div></div>`;
+  return (ed() ? `<div class="hza"><div>${left2}${subjHtml(y)}</div><div>${todoHtml(y, P)}</div></div>` : left2) + `<p class="small muted">นับเฉพาะเทอมที่มีเกรดแล้ว · พักการเรียน = ติด ร/มส ครบทุกวิชาทั้งเทอมและไม่มีเกรดหลังจากนั้น (สันนิษฐาน)</p>`;
+}
+/* แผนที่ห้อง: ยิ่งแดงเข้มยิ่งค้างมาก · กดห้อง → จุดละ 1 รูป */
+function mapHtml(P, H) {
+  const R = {}, no = {}; P.forEach(p => { const q = R[p.c] = R[p.c] || [0, 0]; q[1]++; if (p.l > 0 && p.l < 5) q[0]++; }); if (H) H.noid.forEach(r => { if (!R[r[1]]) no[r[1]] = (no[r[1]] || 0) + 1; });
+  const C = uniq([...Object.keys(R), ...Object.keys(no)]).sort(cs), G = uniq(C.map(c => c.split('/')[0]));
+  return `<h2>ห้องไหนค้างมาก</h2><p class="small muted">สัดส่วนรูปที่ค้างในห้อง · กดห้องเพื่อดูทีละรูป</p><div class="hzmap">${G.map(g => { const L = C.filter(c => c.split('/')[0] === g), a = L.reduce((z, c) => R[c] ? [z[0] + R[c][0], z[1] + R[c][1]] : z, [0, 0]); return `<div class="hzr"><div class="hzh"><b>${esc(g)}</b><small>${pct(a[0], a[1])}%</small></div><div class="hzq">${L.map(c => R[c] ? `<button class="hzc ${tint(pct(R[c][0], R[c][1]))}" data-rm="${esc(c)}" aria-label="${esc(c)} ค้าง ${R[c][0]} จาก ${R[c][1]}"><small>${esc(c)}</small><b>${pct(R[c][0], R[c][1])}%</b><small>${R[c][0]}/${R[c][1]}</small></button>` : `<div class="hzc hzc9"><small>${esc(c)}</small><b>${no[c]}</b><small>ไม่มีรหัส</small></div>`).join('')}</div></div>`; }).join('')}</div>
+    <div class="hzlg">${['0%', '1–24%', '25–44%', '45–59%', '60–74%', '75% ขึ้นไป'].map((t, i) => `<span><i class="hzc${i}"></i>${t}</span>`).join('')}</div>`;
+}
+function roomHtml(P) {
+  const C = uniq(P.map(p => p.c)).sort(cs), k = C.indexOf(S.rm), L = P.filter(p => p.c === S.rm).sort((a, b) => (a.l === 5) - (b.l === 5) || b.n - a.n || (a.x.i < b.x.i ? -1 : 1)), b = L.filter(p => p.l > 0 && p.l < 5).length, nv = (i, t) => `<button class="btn sm" ${C[i] ? `data-rm="${esc(C[i])}"` : 'disabled'}>${t}</button>`;
+  return `<div class="hzrh"><button class="btn sm" data-rm="">‹ ทุกห้อง</button><div><h2>${esc(S.rm)}</h2><span class="small muted">${L.length} รูป/คน · ค้าง ${b}</span></div><span class="hzsp">${nv(k - 1, 'ห้องก่อน')}${nv(k + 1, 'ห้องถัดไป')}<button class="btn sm" data-c="${esc(S.rm)}">ดูเป็นตาราง</button></span></div>
+    <p class="small muted">1 จุด = 1 รูป ตัวเลขคือวิชาที่ค้างในปีนี้ · กดเพื่อเปิดผลการเรียน</p><div class="hzd">${L.map(p => `<button data-s="${p.x.i}" title="${esc(p.x.n)} · ${p.x.i}"><i class="hzl${p.l}">${p.l === 5 ? 'พัก' : p.n || '✓'}</i><span>${esc(p.x.n)}</span></button>`).join('')}</div>
+    <div class="hzlg">${LVN.map((t, i) => `<span><i class="hzl${i}"></i>${t}</span>`).join('')}</div>`;
+}
+/* วิชาที่ติดเยอะ 10 อันดับ: เฉพาะผู้มีสิทธิ์แก้ (เซิร์ฟเวอร์กันไว้ด้วย) */
+const hmMsg = y => S.hm && S.hm.err && S.hm.y === y ? `<div class="err">${esc(S.hm.err)}</div><button class="btn sm" id="hmr" style="margin-top:10px">ลองใหม่</button>` : wait('กำลังรวบรวม');
+function subjHtml(y) {
+  const H = S.hm && S.hm.y === y && !S.hm.err ? S.hm : null; if (!H) return `<div class="card"><h2>วิชาที่ติดเยอะ</h2>${hmMsg(y)}</div>`;
+  const o = {}; H.sub.filter(q => !S.sl || q.c.startsWith(S.sl + '/')).forEach(q => { const z = o[q.s] = o[q.s] || { s: q.s, n: 0, b: 0, r: [] }; z.n += q.n; z.b += q.ids.length; z.r.push(q); });
+  const L = Object.values(o).filter(z => z.b).sort((a, b) => b.b - a.b || b.b / b.n - a.b / a.n || cs(a.s, b.s)).slice(0, 10), c = L.find(z => z.s === S.sj) || L[0];
+  return `<div class="card"><div class="ch"><div><h2>วิชาที่ติดเยอะ 10 อันดับ</h2><p class="small muted">เรียงตามจำนวนที่ติด · กดวิชาเพื่อดูรายห้อง</p></div><select id="sl" aria-label="ชั้น" style="width:auto">${opt(uniq(H.sub.map(q => q.c.split('/')[0])).sort(cs), S.sl, 'ทุกชั้น')}</select></div>${!c ? '<p class="empty">ไม่มีวิชาที่ติด</p>' : `<div class="hzj"><div>${L.map((z, i) => `<button class="hzv hzv5 ${z === c ? 'on' : ''}" data-sj="${esc(z.s)}" aria-pressed="${z === c}"><small class="muted">${i + 1}</small><b>${esc(z.s)}</b>${hzBar(z.b, z.n)}</button>`).join('')}</div><div class="hzjr"><h3>${esc(c.s)} แยกตามห้อง</h3>${c.r.sort((a, b) => b.ids.length - a.ids.length || cs(a.c, b.c)).map((q, i) => `<button class="hzv" ${setK('j' + i, `ติด ${c.s} ห้อง ${q.c} ปี ${y}`, q.ids)} ${q.ids.length ? '' : 'disabled'}><b>${esc(q.c)}</b>${hzBar(q.ids.length, q.n)}</button>`).join('')}</div></div>`}</div>`;
+}
+function todoHtml(y, P) {
+  const H = S.hm && S.hm.y === y && !S.hm.err ? S.hm : null, up = P.map(p => ({ ...p, u: upTo(p.x, y) })), nm = a => a.map(p => [p.x.n, p.c, p.x.i]), sd = /^(\d{8})\s*(.*)$/;
+  const it = (k, c, t, d, rows, all) => { const on = S.op === k; return rows.length ? `<div class="hzi"><button class="hzit" data-op="${k}" aria-expanded="${on}"><i class="hzo ${c}">${rows.length}</i><b>${t}</b><span aria-hidden="true">${on ? '▴' : '▾'}</span></button>${on ? `<div class="hzib"><p class="small muted">${d}</p>${rows.slice(0, 6).map(r => r[2] ? `<button class="hzin" data-s="${esc(r[2])}"><span>${esc(r[0])}</span><small>${esc(r[1])}</small></button>` : `<div class="hzin"><span>${esc(r[0])}</span><small>${esc(r[1])}</small></div>`).join('')}${rows.length > 6 || all ? `<button class="hzal" ${all || 'data-tbg="iss"'}>ดูทั้งหมด ${rows.length}</button>` : ''}</div>` : ''}</div>` : ''; };
+  const F = !H ? hmMsg(y) : it('noid', 'r', 'ไม่มีรหัสประจำตัว', 'ค้นหาไม่เจอและไม่ถูกนับในยอดรวม ตรวจรหัสกับทะเบียนแล้วใส่ใน SGS', H.noid) + it('dup', 'r', 'รหัสเดียว คนละรูป', 'เกรดอาจปนกัน ตรวจว่ารหัสเป็นของใคร', H.dup.map(r => [r[0] + ' · ' + r[1], '', r[0].slice(0, 8)])) + it('odd', 'y', 'เกรดผิดรูปแบบ', 'ไม่ถูกคิดในเกรดเฉลี่ย (ทุกปี)', H.odd.map(r => { const m = sd.exec(r[0]); return [m ? m[2] : r[0], r[1], m ? m[1] : '']; })) + it('multi', 'y', 'ชื่อเดียว หลายรหัส', 'อาจเป็นรูปเดียวที่ได้รหัสใหม่ (ทุกปี)', H.multi.map(r => [r[0], r[1], r[1].slice(0, 8)]));
+  const end = up.filter(p => /^ม\.[36]/.test(p.c) && p.u && p.l !== 5).sort((a, b) => b.u - a.u), ten = up.filter(p => p.u > 9 && p.l !== 5).sort((a, b) => b.u - a.u), pk = P.filter(p => p.l === 5), I = a => a.map(p => p.x.i), sh = a => a.map(p => [p.x.n, p.c + ' · ' + p.u + ' วิชา', p.x.i]);
+  const T = it('end', 'r', 'ม.3 / ม.6 ยังค้าง', 'นับสะสมทุกเทอมถึงปีที่เลือก ต้องแก้ให้ครบก่อนจบ', sh(end), setK('end', `ม.3 / ม.6 ที่ยังค้าง ปี ${y}`, I(end))) + it('ten', 'y', 'ค้างสะสม 10 วิชาขึ้นไป', 'นับทุกเทอมถึงปีที่เลือก', sh(ten), setK('ten', `ค้างสะสม 10 วิชาขึ้นไป ปี ${y}`, I(ten))) + it('pk', '', 'น่าจะพักการเรียน', 'ติด ร/มส ครบทุกวิชา ระบบสันนิษฐานจากเกรด', nm(pk), setK('pk', `น่าจะพักการเรียน ปี ${y}`, I(pk))) + (H && H.wait.length ? it('wait', '', 'ห้องที่ยังไม่มีผล', 'นำเข้าไฟล์ SGS เมื่อจบเทอม', H.wait.map(w => [w[1], 'เทอม ' + w[0] + '/' + y]), 'data-go="imp"').replace(/ดูทั้งหมด \d+/, 'ไปหน้านำเข้า') : '');
+  return `<div class="card hzx"><h2>ต้องแก้ไข</h2>${F || '<p class="empty">ไม่มีข้อมูลที่ต้องแก้</p>'}</div><div class="card hzx"><h2>ต้องติดตาม</h2>${T || '<p class="empty">ไม่มีรายการ</p>'}</div>`;
+}
+async function home() { const y = S.dy; if (!ed() || !y || S.hmL === y || (!S.hmS && S.hm && S.hm.y === y)) return; S.hmL = y; S.hmS = false; let r; try { r = await api('home', { y }); } catch (e) { r = { y, err: e.message === 'ไม่รู้จักคำสั่งนี้' ? 'ส่วนนี้จะขึ้นหลังอัปเดตเซิร์ฟเวอร์เป็นรุ่นใหม่' : e.message }; } if (S.hmL === y) S.hmL = ''; if (S.dy !== y) return; S.hm = r; if (S.pg === 'dash' && B && !dlg.open) draw(); }
 
 /* ---------- ตรวจไฟล์ก่อนบันทึก (วาดใหม่เฉพาะส่วน ช่องเลือกไฟล์ต้องไม่ถูกสร้างใหม่ระหว่างผู้ใช้กำลังเลือก) ---------- */
 const filesHtml = () => { const F = S.files, n = F.filter(f => f.st === 'ok' && work(f)).length; return F.map((f, i) => fcard(f, i)).join('') + (F.length ? `<div class="bar">${n ? `<button class="btn pri" id="go">บันทึก ${n} ไฟล์</button>` : ''}<button class="btn" id="clr">ล้างรายการ</button></div>` : ''); };
@@ -304,22 +362,26 @@ function head() {
 }
 function draw() {
   head(); document.body.style.zoom = S.fs ? 1.15 : ''; document.body.style.setProperty('--z', S.fs ? 1.15 : 1); const sc = $('.ps') ? $('.ps').scrollTop : 0; const nav = B ? pages() : [];
-  if (B && !nav.some(p => p[0] === S.pg)) S.pg = 'find';
+  if (B && !nav.some(p => p[0] === S.pg)) S.pg = 'dash';
   $('#tabs').innerHTML = nav.map(p => `<button data-go="${p[0]}" class="${p[0] === S.pg ? 'on' : ''}">${p[1]}</button>`).join('');
   $('#bnav').style.gridTemplateColumns = `repeat(${nav.length || 1},1fr)`; $('#bnav').innerHTML = nav.map(p => `<button data-go="${p[0]}" class="${p[0] === S.pg ? 'on' : ''}"><span>${ic(p[0])}</span>${p[1]}</button>`).join('');
   app.innerHTML = B ? V[S.pg]() : LOGIN ? `<div class="card" style="text-align:center;max-width:520px;margin-inline:auto"><h2>เข้าสู่ระบบก่อนดูผลการเรียน</h2><p class="muted" style="margin:8px 0 16px">สำหรับครูและบุคลากร ใช้บัญชี LINE เดียวกับระบบลงเวลา</p><a class="btn line" id="li" href="${NFC}?next=grades&p=${S.pg}">เข้าสู่ระบบด้วย LINE</a></div>` : FAIL ? `<div class="card"><div class="err">${esc(FAIL)}</div><br><button class="btn" id="re">ลองใหม่</button></div>` : `<div class="card">${wait('กำลังโหลดรายชื่อ')}</div>`;
   if (sc && $('.ps')) $('.ps').scrollTop = sc;
+  if (B && S.pg === 'dash') home();
 }
 function go(p) { S.pg = p; try { history.replaceState(null, '', '#' + p); } catch (e) {} draw(); scrollTo(0, 0); if (p === 'imp' && !S.H) hist(); if (p === 'adm') { S.I = null; S.tb === 'log' ? logs() : S.tb === 'iss' && iss(); } }
 const res = () => { $('#res').innerHTML = wide() && !split() ? tableHtml() : listHtml(); if (split() && !S.sid) $('#pane').innerHTML = paneHtml(); };
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-e],tr[data-s]'); if (!t) return; const d = t.dataset;
-  if (d.go) return go(d.go); if (d.s) return open(d.s); if ('x0' in d) return BUSY || dlg.close(); if (d.e) { const [i, j] = d.e.split(','); return edit(+i, +j); }
-  if (d.c) { if (S.pg === 'dash') S.y = S.dy; else if (!S.y) S.y = years()[0]; S.q = ''; S.st = ''; S.n = 40; S.c = d.c; S.sid = ''; D = null; return go('find'); }
+  if (d.go) { S.set = null; return go(d.go); } if (d.s) return open(d.s);
+  if (d.set) { S.set = SETS[d.set]; S.q = S.c = S.st = S.y = S.sid = ''; S.n = 40; D = null; return go('find'); }
+  if ('rm' in d) { S.rm = d.rm; draw(); const h = $('#hzroom'); if (!wide()) h.scrollIntoView({ block: 'start' }); const f = h.querySelector('button'); if (f) f.focus({ preventScroll: true }); return; }
+  if (d.sj) { S.sj = d.sj; return draw(); } if (d.op) { S.op = S.op === d.op ? '' : d.op; return draw(); } if (d.tbg) { S.tb = d.tbg; return go('adm'); } if ('x0' in d) return BUSY || dlg.close(); if (d.e) { const [i, j] = d.e.split(','); return edit(+i, +j); }
+  if (d.c) { if (S.pg === 'dash') S.y = S.dy; else if (!S.y) S.y = years()[0]; S.set = null; S.q = ''; S.st = ''; S.n = 40; S.c = d.c; S.sid = ''; D = null; return go('find'); }
   if (d.v2) { S.v = d.v2; LS.set('gr_view', d.v2); S.n = 40; return draw(); } if (d.o) { S.o = S.o === d.o ? '' : d.o; return res(); }
   if (d.tb) { S.tb = d.tb; draw(); if (d.tb === 'log') logs(); if (d.tb === 'iss' && !S.I) iss(); return; }
   if (d.u) { if (confirm('ย้อนการนำเข้านี้?\nเกรดที่มีคนแก้หลังจากนั้นจะไม่ถูกแตะ')) run(t, async () => { const r = await api('undo', { id: d.u }); toast('ย้อนแล้ว ' + (r.rows + r.removed) + ' แถว' + (r.skip ? ' · ไม่แตะ ' + r.skip + ' ช่องที่แก้ภายหลัง' : '')); S.files = []; await hist(); await load(); }); return; }
-  const f = { more: () => { S.n += 100; res(); }, re: load, tg: () => run(t, async () => { S.tr = await api('track', { lv: S.tl, y: S.ty }); BUSY = false; draw(); }), tp: printTr, pl: printList, pr: () => { printSt(); api('student', { sid: D.sid, print: true }).catch(x => toast(x.message)); }, go: () => run(t, commit), clr: () => { S.files = []; drawI(); },
+  const f = { clrs: () => { S.set = null; S.n = 40; draw(); }, hmr: () => { S.hm = null; draw(); }, more: () => { S.n += 100; res(); }, re: load, tg: () => run(t, async () => { S.tr = await api('track', { lv: S.tl, y: S.ty }); BUSY = false; draw(); }), tp: printTr, pl: printList, pr: () => { printSt(); api('student', { sid: D.sid, print: true }).catch(x => toast(x.message)); }, go: () => run(t, commit), clr: () => { S.files = []; drawI(); },
     fs: () => { S.fs = S.fs ? 0 : 1; LS.set('gr_fs', S.fs ? '1' : ''); draw(); }, syn: () => run(t, async () => { const r = await api('sync'); await load(); draw(); toast(r.rows + r.added + r.removed ? 'ดึงแล้ว เปลี่ยน ' + (r.rows + r.added + r.removed) + ' แถว' : 'ข้อมูลตรงกับเว็บเดิมแล้ว'); }),
     rst: () => confirm('ล้างผลทดสอบทั้งหมด?\nเว็บใหม่จะกลับไปเหมือนเว็บเดิมทุกแถว เว็บเดิมไม่ถูกแตะ') && run(t, async () => { await api('reset'); S.files = []; S.H = null; await load(); draw(); toast('ล้างผลทดสอบแล้ว'); }) }[t.id]; if (f) f();
 });
@@ -327,7 +389,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 MQ.addEventListener('change', () => { if (B && S.pg !== 'imp' && !dlg.open) draw(); });
 let qt; document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; S.n = 40; clearTimeout(qt); qt = setTimeout(res, 150); } });
 document.addEventListener('change', e => {
-  const t = e.target, v = t.value, k = { fy: 'y', fc: 'c', fs2: 'st', dy: 'dy', tl: 'tl', ty: 'ty' }[t.id];
+  const t = e.target, v = t.value, k = { fy: 'y', fc: 'c', fs2: 'st', dy: 'dy', sl: 'sl', tl: 'tl', ty: 'ty' }[t.id];
   if (k) { S[k] = v; S.n = 40; if (k === 'y') { const cl = B.list.some(x => x.t.some(z => (!v || z[0] === v) && (z[2] === S.c || z[2].startsWith(S.c + '/')))); if (!cl) S.c = ''; } if (['fy', 'fc', 'fs2'].includes(t.id)) { S.sid = ''; D = null; } if (k === 'tl' || k === 'ty') { S.tr = null; } draw(); }
   if (t.id === 'xl' && t.files.length) pick(t.files); if (t.dataset.x) S.files[+t.dataset.f].ch[t.dataset.x] = t.checked;
   if (t.id === 'lk') { S.lk = v; logs(); } if (t.id === 'lq') { S.lq = v; logs(); }
@@ -335,7 +397,7 @@ document.addEventListener('change', e => {
 dlg.addEventListener('cancel', e => { if (BUSY) e.preventDefault(); }); dlg.addEventListener('click', e => { if (e.target === dlg && !BUSY) dlg.close(); });
 dlg.addEventListener('close', () => { if (S.dirty) { S.dirty = false; S.keep = true; load(); } });
 addEventListener('beforeunload', e => { if (S.files.some(f => f.st === 'ok' && work(f)) || BUSY) e.preventDefault(); });
-S.pg = (/^#([a-z]{1,8})$/.exec(location.hash) || [])[1] || 'find'; if (!PG.some(p => p[0] === S.pg)) S.pg = 'find';
+S.pg = (/^#([a-z]{1,8})$/.exec(location.hash) || [])[1] || 'dash'; if (!PG.some(p => p[0] === S.pg)) S.pg = 'dash';
 load().then(() => { if (B && (S.pg === 'imp' || S.pg === 'adm')) go(S.pg); });
 }
 </script>

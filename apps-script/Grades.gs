@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2569-12-31e', TZ = 'Asia/Bangkok';
+const VER = '2569-12-31f', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -57,7 +57,7 @@ const ACTIONS = {
   me: { fn: (p, me) => ({ me, ver: VER, live: live_(), sync: prop_('SYNC_AT'), syncErr: prop_('SYNC_ERR') }) }, boot: { fn: boot_ }, student: { fn: student_ }, track: { fn: track_ },
   preview: { fn: preview_, role: 'editor' }, commit: { fn: commit_, role: 'editor' }, imports: { fn: imports_, role: 'editor' }, undo: { fn: undo_, role: 'editor' }, edit: { fn: edit_, role: 'editor' },
   sync: { fn: () => mirror_(true), role: 'editor' }, reset: { fn: reset_, role: 'admin' },
-  logs: { fn: logs_, role: 'editor' }, issues: { fn: issues_, role: 'editor' }
+  logs: { fn: logs_, role: 'editor' }, issues: { fn: () => issues_(), role: 'editor' }, home: { fn: home_, role: 'editor' }
 };
 function doGet() { return ContentService.createTextOutput(VER); }
 function doPost(e) {
@@ -212,8 +212,8 @@ function gpa_(terms) {
 }
 function lvl_(cls) { return /^ม\.[1-3]/.test(cls) ? 'L' : 'U'; }
 function real_(g) { return g.some(x => val_(x.g) !== ''); }
-function group_() {                                                              // รวมแถวเป็นรายรูปด้วยรหัส เรียงตามปี/เทอม
-  const m = {}; rows_(DB).forEach(r => { if (!/^\d{8}$/.test(r[C.SID])) return; (m[r[C.SID]] = m[r[C.SID]] || []).push({ r, g: parse_(r) }); });
+function group_(rows) {                                                              // รวมแถวเป็นรายรูปด้วยรหัส เรียงตามปี/เทอม
+  const m = {}; (rows || rows_(DB)).forEach(r => { if (!/^\d{8}$/.test(r[C.SID])) return; (m[r[C.SID]] = m[r[C.SID]] || []).push({ r, g: parse_(r) }); });
   unsent_(m); Object.keys(m).forEach(k => park_(m[k].sort((a, b) => a.r[C.Y] + a.r[C.T] < b.r[C.Y] + b.r[C.T] ? -1 : 1))); return m;
 }
 /* ห้อง+เทอมที่ยังไม่มีใครได้เกรดเลย และยังมีคนที่ว่างทั้งแถว = ยังไม่อัปโหลดผลเทอมนั้น
@@ -234,12 +234,13 @@ const PARK_G = { v: '', w: 'พักการเรียน' };
 function acc_(L, lv) { const a = L.filter(x => lvl_(x.r[C.CLS]) === lv), b = a.filter(x => !x.park); return b.some(x => real_(x.g)) || !a.some(x => x.park) ? gpa_(b.map(x => x.g)) : PARK_G; }
 function last_(L) { const a = L.filter(x => real_(x.g)); return (a.length ? a : L).slice(-1)[0].r; }
 /* รายชื่อ + สรุปรายเทอม (ไม่ส่งเกรดรายวิชา) · t: [ปี, เทอม, ห้อง, GPA, จำนวน ร, 0, มส, 2 = พัก / 1 = ติดทั้งเทอมแต่กลับมาเรียน] เฉพาะเทอมที่มีเกรดแล้ว · k: ตอนนี้พัก · d: รหัสซ้ำ/ชื่อไม่ตรงกัน */
+function fixed_(o) { const v = val_(o.g); return 'g_orig' in o && BADG.indexOf(val_(o.g_orig)) >= 0 && v !== '' && BADG.indexOf(v) < 0; }  // เคยติด แล้วแก้ผ่าน
 function boot_(p, me) {
   const m = group_(), c = CacheService.getScriptCache(), k = 'in:' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, me.name, Utilities.Charset.UTF_8));
   if (!c.get(k)) { add_(LOGV, [[now_(), me.name, 'เข้าใช้ระบบ', '']]); c.put(k, '1', 21600); }
   const list = Object.keys(m).map(sid => {
     const L = m[sid], z = last_(L), cnt = (g, v) => g.filter(x => val_(x.g) === v).length, now = acc_(L, lvl_(z[C.CLS])), on = L.filter(x => real_(x.g));
-    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, k: on.length && on[on.length - 1].park ? 1 : 0, d: dup_(L) ? 1 : 0, t: on.map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส'), x.park ? 2 : x.full ? 1 : 0]) };
+    return { i: sid, n: nm_(z), c: z[C.CLS], y: z[C.Y], x: now.v, w: now.w, k: on.length && on[on.length - 1].park ? 1 : 0, d: dup_(L) ? 1 : 0, t: on.map(x => [x.r[C.Y], x.r[C.T], x.r[C.CLS], gpa_([x.g]).v, cnt(x.g, 'ร'), cnt(x.g, '0'), cnt(x.g, 'มส'), x.park ? 2 : x.full ? 1 : 0, x.g.filter(fixed_).length]) };
   });
   return { ver: VER, me, live: live_(), sync: prop_('SYNC_AT'), syncErr: me.editor ? prop_('SYNC_ERR') : '', list };
 }
@@ -269,8 +270,24 @@ function logs_(p) {
   const q = txt_(p.q, 40); return { list: L.filter(r => !q || r.join(' ').indexOf(q) >= 0).reverse().slice(0, 200), total: L.length };
 }
 /* ข้อมูลที่ควรแก้ในทะเบียน/SGS */
-function issues_() {
-  const all = rows_(DB), noid = [], odd = [], by = {}, nm = {};
+/* หน้าแรกของผู้มีสิทธิ์แก้: วิชาที่ติดเยอะ + ข้อมูลที่ต้องแก้ไข · ครูทั่วไปเรียกไม่ได้ (เห็นแล้วรู้ว่าเป็นวิชาของใคร) */
+function home_(p) {
+  const y = String(p.y || ''); if (!/^25\d\d$/.test(y)) throw new Error('เลือกปีก่อน');
+  const all = rows_(DB), m = group_(all), sub = {}, term = {}, noid = [];
+  Object.keys(m).forEach(sid => m[sid].forEach(x => {
+    if (x.r[C.Y] !== y) return; const c = x.r[C.CLS]; if (!real_(x.g) || x.park) return;
+    x.g.forEach(o => { const v = val_(o.g); if (v === '') return; const q = key_(o.s) + '|' + c, z = sub[q] = sub[q] || { s: key_(o.s), c, n: 0, ids: [] }; z.n++; if (BADG.indexOf(v) >= 0) z.ids.push(sid); });
+  }));
+  all.forEach(r => {
+    if (r[C.Y] !== y) return; const n = nm_(r), c = r[C.CLS], k = r[C.T] + '|' + c;
+    term[k] = term[k] || parse_(r).some(o => ['', 'ร', 'มส'].indexOf(val_(o.g)) < 0);
+    if (n && !/^\d{8}$/.test(r[C.SID]) && !noid.some(z => z[1] === c && same_(z[0], n))) noid.push([n, c]);   // ชื่อเดียวกันสะกดต่างกันคนละเทอม = คนเดียว
+  });
+  const i = issues_(all);
+  return { y, sub: Object.keys(sub).map(k => sub[k]), wait: Object.keys(term).filter(k => !term[k]).sort().map(k => k.split('|')), noid, dup: i.dup.filter(d => d[0].slice(-4) === y), odd: i.odd, multi: i.multi };
+}
+function issues_(rows) {
+  const all = rows || rows_(DB), noid = [], odd = [], by = {}, nm = {};
   all.forEach(r => {
     const g = parse_(r), n = nm_(r), at = r[C.CLS] + ' เทอม ' + r[C.T] + '/' + r[C.Y];
     if (!/^\d{8}$/.test(r[C.SID])) { if (n) noid.push([n, at]); return; }

@@ -28,7 +28,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); U = 'http://127.0.0.1:8792/'
     def shot(pg, n):
         if SHOT: pg.screenshot(path=f'{SHOT}/{n}.png')
-    def page(who, w=390, hh=844, hash=''):
+    def page(who, w=390, hh=844, hash='#find'):
         c = b.new_context(viewport={'width': w, 'height': hh}); pg = c.new_page(); pg.err = []; pg.on('pageerror', lambda e: pg.err.append(str(e))); pg.on('dialog', lambda d: d.accept())
         if who: pg.add_init_script(f"localStorage.setItem('nfc_sess','{who}'.repeat(48))")
         pg.goto(U + hash); return pg
@@ -51,7 +51,24 @@ with sync_playwright() as p:
     pg.emulate_media(media='print'); pg.pdf(path=T + '/p.pdf', prefer_css_page_size=True); n = open(T + '/p.pdf', 'rb').read().count(b'/Type /Page\n'); ok('พิมพ์รายบุคคลพอดี 1 หน้า', n == 1, n)
     if SHOT: shutil.copy(T + '/p.pdf', SHOT + '/print.pdf')
     pg = page('c'); pg.wait_for_selector('.st'); pg.click('#bnav [data-go=track]'); pg.click('#tg'); pg.wait_for_selector('.tk, .empty'); pg.click('.tk summary'); shot(pg, 'track2-390'); ok('รายงานติดตาม', pg.locator('.tk').count() > 0 and not pg.err, pg.err); pg.click('#tp'); pg.wait_for_timeout(120); ok('พิมพ์รายงานติดตาม', pg.evaluate("document.querySelectorAll('#paper tr').length") > 1)
-    pg.click('#bnav [data-go=dash]'); pg.locator('.two .card').nth(1).locator('.br').first.click(); ok('กดห้องแล้วไปรายชื่อห้องนั้น', pg.input_value('#fc') == 'ม.1/1' and pg.locator('.st').count() > 0)
+    # หน้าแรก
+    ok('เปิดเว็บมาเจอหน้าแรก', (lambda q: (q.wait_for_selector('.hzmap'), q.locator('#tabs button').first.inner_text() == 'หน้าแรก')[1])(page('c', hash='')))
+    for w in (360, 390, 768, 1024, 1366, 1536):
+        for who in ('b', 'c'):
+            q = page(who, w, 864, hash=''); q.wait_for_selector('.hzmap')
+            if who == 'b': q.wait_for_selector('.hzv5')
+            shot(q, f'h-{who}-{w}'); e1 = wide(q); q.click('[data-rm="ม.1/1"]'); q.wait_for_selector('.hzd'); shot(q, f'h-room-{who}-{w}')
+            n = q.locator('.hzd button').count(); cut = q.evaluate("[...document.querySelectorAll('.hzc,.hzv,.hzit,.hzin,.hzk')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.innerText)")
+            ok(f'หน้าแรก {w}px {who}: ไม่ล้นจอ กดห้องเป็นจุด', n == 6 and not e1 and not wide(q) and not cut and not q.err, (n, e1, cut, q.err))
+            if who == 'c': ok('ครูทั่วไปไม่เห็นวิชาที่ติดและรายการแก้ไข', q.locator('.hzv, .hzx').count() == 0)
+            if w == 1366 and who == 'b':
+                q.click('.hzd button >> nth=0'); q.wait_for_selector('dialog .tc'); ok('กดจุดเปิดผลการเรียนรูปนั้น', q.evaluate('dlg.open')); q.click('[data-x0]')
+                q.click('.hzsp [data-rm] >> nth=0'); ok('ไปห้องถัดไป', q.inner_text('.hzrh h2') == 'ม.1/2'); q.click('.hzrh > [data-rm=""]'); q.wait_for_selector('.hzmap')
+                n = int(q.locator('.hzk b').nth(1).inner_text()); q.click('.hzk >> nth=1'); q.wait_for_selector('.hzset'); ok('กดกลุ่มแล้วได้รายชื่อครบ', q.inner_text('.ps h2').startswith(f'{n} '), q.inner_text('.ps h2')); q.click('#clrs'); ok('ดูทั้งหมดล้างกลุ่ม', q.locator('.hzset').count() == 0 and q.inner_text('.ps h2').startswith('54 '))
+                q.click('#tabs [data-go=dash]'); q.wait_for_selector('.hzv5'); q.click('.hzv5 >> nth=1'); t = q.locator('.hzjr .hzv:not([disabled])').first; n = t.locator('.muted').inner_text().split(' ')[0]; t.click(); q.wait_for_selector('.hzset'); ok('กดวิชาแล้วห้อง ได้รายชื่อที่ติด', q.inner_text('.ps h2').startswith(n + ' '))
+                q.click('#tabs [data-go=dash]'); q.wait_for_selector('.hzit'); q.click('[data-op=ten], [data-op=end]'); ok('กางรายการติดตามได้', q.locator('.hzib .hzin').count() > 0 and not q.err, q.err)
+            q.context.close()
+    pg.click('#bnav [data-go=dash]'); pg.click('[data-rm="ม.1/1"]'); pg.click('.hzrh [data-c]'); ok('จากหน้าแรกไปตารางห้องนั้น', pg.input_value('#fc') == 'ม.1/1' and pg.locator('.st').count() > 0)
     # จอคอม: สองแบบ
     pg = page('b', 1536, 864); pg.wait_for_selector('.sp .st'); shot(pg, 'd-split0'); ok('คอม: เปิดมาเป็นแบบทีละรูป มีสรุปด้านขวา', 'สรุปรายชื่อ' in pg.inner_text('#pane'))
     pg.click('.ps .st >> nth=2'); pg.wait_for_selector('#pane .tc'); shot(pg, 'd-split'); n1 = pg.inner_text('#pane h2'); ok('กดชื่อ เกรดขึ้นฝั่งขวา ไม่เปิดหน้าต่าง', not pg.evaluate('dlg.open') and pg.locator('.ps .st.on').count() == 1 and n1 in pg.inner_text('.ps .st.on'))
