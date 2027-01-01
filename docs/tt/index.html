@@ -301,6 +301,8 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
 .pp-lk { border: 0; background: none; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; padding: 6px 4px; text-decoration: underline; }
 .pp-pop { position: absolute; width: 320px; background: #fff; border-radius: 12px; box-shadow: 0 12px 34px rgba(15,23,42,.32); padding: 14px 16px; font-size: 14px; z-index: 30; max-height: calc(100% - 16px); overflow: auto; } .pp-ph { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; } .pp-ph small { display: block; color: #54617a; } .pp-x { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 4px 8px; color: #54617a; align-self: start; }
 .pp-pop label { display: block; font-weight: 600; margin: 8px 0; } .pp-pop .ck { display: flex; gap: 8px; align-items: center; font-weight: 400; } .pp-pop textarea { width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid #b6c3d4; border-radius: 8px; font-size: 14px; line-height: 1.5; resize: vertical; box-sizing: border-box; } .pp-pop select { width: 100%; margin-top: 6px; }
+.pp-bi { display: inline-flex; gap: 4px; } .pp-bi button { width: 34px; height: 32px; border: 1px solid #b6c3d4; border-radius: 8px; background: #fff; color: #334155; font: 400 17px/1 Georgia, 'Times New Roman', serif; cursor: pointer; } .pp-bi .b { font-weight: 700; } .pp-bi .i { font-style: italic; } .pp-bi button:not([aria-pressed=true]):hover { background: #eef3fa; } .pp-bi [aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pp-br { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; } .pp-tx { position: relative; } .pp-tx > .pp-bi { position: absolute; right: 0; top: -9px; } .pp-tx label { margin-top: 16px; } .pp-tx textarea { margin-top: 6px; } .pp-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .pp-g2 .pp-br { margin: 4px 0; font-weight: 400; }
 .pp-st { display: flex; align-items: center; gap: 8px; margin: 10px 0; } .pp-st span { flex: 1; font-weight: 600; } .pp-st b { min-width: 30px; text-align: center; } .pp-st .tt-b { padding: 3px 13px; font-size: 17px; } .pp-h { font-weight: 600; margin: 12px 0 2px; }
 .tt-hl { display: flex; align-items: center; gap: 8px; margin-top: 5px; } .tt-hl span { flex: 1; } .tt-hl input { width: 34px; height: 26px; padding: 1px; }
 #ttPrint { display: none; }
@@ -456,11 +458,11 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
 <div class="su-bar" id="suBar" role="status" hidden><span id="suMsg"></span><button class="tt-b" id="suDo"></button></div>
 <div class="su-bar ap-bar" id="apBar" role="status" hidden><span id="apMsg"></span><button class="tt-b p" id="apUse">ใช้แบบนี้</button><button class="tt-b" id="apBack">กลับไปเลือก</button></div>
 <div id="ttPrint"></div>
-<script src="timetable.js?v=2570-01-01m"></script>
-<script src="print.js?v=2570-01-01m"></script>
-<script src="auto.js?v=2570-01-01m"></script>
-<script src="setup.js?v=2570-01-01m"></script>
-<script src="auto-ui.js?v=2570-01-01m"></script>
-<script src="sync.js?v=2570-01-01m"></script>
+<script src="timetable.js?v=2570-01-01n"></script>
+<script src="print.js?v=2570-01-01n"></script>
+<script src="auto.js?v=2570-01-01n"></script>
+<script src="setup.js?v=2570-01-01n"></script>
+<script src="auto-ui.js?v=2570-01-01n"></script>
+<script src="sync.js?v=2570-01-01n"></script>
 </body>
 </html>
