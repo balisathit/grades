@@ -50,6 +50,12 @@ with sync_playwright() as p:
     pg.click('#pr'); pg.wait_for_timeout(200); ok('พิมพ์ได้และลง Log', pg.evaluate("window.P===1 && G.S['Log การดู'].d.some(r=>r[2]==='พิมพ์ผลการเรียน')"))
     pg.emulate_media(media='print'); pg.pdf(path=T + '/p.pdf', prefer_css_page_size=True); n = open(T + '/p.pdf', 'rb').read().count(b'/Type /Page\n'); ok('พิมพ์รายบุคคลพอดี 1 หน้า', n == 1, n)
     if SHOT: shutil.copy(T + '/p.pdf', SHOT + '/print.pdf')
+    for nt, ns, want in ((5, 15, 1), (6, 15, 1), (6, 19, 1), (6, 24, 1), (12, 19, 2)):   # ข้อมูลจริงมากสุด 19 วิชา/เทอม
+        pg.emulate_media(media='screen'); pg.click('[data-x0]')
+        pg.evaluate("""([t,n])=>{window.F0=window.F0||window.fetch;window.fetch=async(u,o)=>{const j=await(await F0(u,o)).json();if(JSON.parse(o.body).action==='student'&&j.rows){const b=j.rows[0];j.rows=Array.from({length:t},(_,i)=>({...b,y:String(2567+(i>>1)),t:String(1+i%2),g:Array.from({length:n},(_,k)=>({...b.g[0],s:'ท'+(21101+k),g:k%3?'4':'ร',o:k%7?null:'ร'}))}))}return{json:async()=>j}}}""", [nt, ns])
+        pg.click('.st >> nth=0'); pg.wait_for_selector('dialog .tc'); pg.click('#pr'); pg.emulate_media(media='print')
+        pg.wait_for_timeout(120); pg.pdf(path=f'{T}/p{nt}-{ns}.pdf', prefer_css_page_size=True); n = open(f'{T}/p{nt}-{ns}.pdf', 'rb').read().count(b'/Type /Page\n'); pg.set_viewport_size({'width': 710, 'height': 1039}); cut = pg.evaluate("[...document.querySelectorAll('#paper td,#paper th')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent).slice(0,3)"); pg.set_viewport_size({'width': 390, 'height': 844}); ok(f'พิมพ์ {nt} เทอม เทอมละ {ns} วิชา = {want} หน้า ตัวหนังสือไม่ล้นช่อง', n == want and not cut, (n, cut))
+        if SHOT: shutil.copy(f'{T}/p{nt}-{ns}.pdf', f'{SHOT}/print-{nt}-{ns}.pdf')
     pg = page('c'); pg.wait_for_selector('.st'); pg.click('#bnav [data-go=track]'); pg.click('#tg'); pg.wait_for_selector('.tk, .empty'); pg.click('.tk summary'); shot(pg, 'track2-390'); ok('รายงานติดตาม', pg.locator('.tk').count() > 0 and not pg.err, pg.err); pg.click('#tp'); pg.wait_for_timeout(120); ok('พิมพ์รายงานติดตาม', pg.evaluate("document.querySelectorAll('#paper tr').length") > 1)
     # หน้าแรก
     ok('เปิดเว็บมาเจอหน้าแรก', (lambda q: (q.wait_for_selector('.hzmap'), q.locator('#tabs button').first.inner_text() == 'หน้าแรก')[1])(page('c', hash='')))
