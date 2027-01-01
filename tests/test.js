@@ -11,6 +11,7 @@ let g, A; const fresh = d => { g = makeGas({ GradesDB: d || seed(), 'สิท�
 const call = (u, action, p) => JSON.parse(A.doPost({ postData: { contents: JSON.stringify({ ...p, action, sess: u ? u.repeat(48) : '' }) } }));
 console.error = () => {};
 const file = (t1, t2) => ({ file: 'เกรดม.1.1.xls', terms: [t1, t2].map((m, k) => m && ({ y: '2569', t: String(k + 1), cls: 'ม.1/1', rows: Object.keys(m).map(i => ({ no: i, sid: sid(i), fn: FN[i], ln: LN[i], g: G(k ? S2 : S1, m[i]) })) })).filter(Boolean) });
+const val = x => String(x);
 const db = () => g.S.GradesDB.d.slice(1).filter(r => r[0]), cell = (id, k) => JSON.parse(db().find(r => r[0] === id)[8])[k], B = ['', '', ''];
 const go = (f, ch, u = 'a') => { const v = call(u, 'preview', f); return { v, r: call(u, 'commit', { ...f, sig: v.sig, ch }) }; };
 fresh();
@@ -25,6 +26,10 @@ ok('หัวหน้าฝ่ายวิชาการนำเข้าไ�
   const t = call('c', 'track', { lv: 'ม.1', y: '2569' }); ok('รายงานติดตามแยกคนพัก', t.off.length === 1 && t.off[0].from === '2/2569' && !t.list.some(x => x.i === sid(4)), t.off); fresh(); }
 { const mk = done => { const d = seed(); d.push(row('u1', 4, 1, G(S1, [3, 3, 3])), row('u2', 4, 2, G(S2, ['มส', 'มส', 'มส'])), row('u3', 5, 2, G(S2, done ? [4, 4, 4] : ['', '', '']))); fresh(d); return call('c', 'boot').list.find(x => x.i === String(sid(4))); };
   const a = mk(false); ok('เทอมที่ห้องยังไม่อัปโหลด ร/มส ค้างไม่นับและไม่ขึ้นพัก', a.k === 0 && a.t.length === 1 && a.x === '3.00', a); const b = mk(true); ok('อัปโหลดเทอมนั้นแล้ว จึงขึ้นพัก', b.k === 1 && b.t.length === 2, b); fresh(); }
+{ const d = seed(); d.push(row('k1', 3, 2, G(S2, ['มส', 'ร', 'มส']))); fresh(d); const f = file({ 1: [4, 'ร', 3], 3: [4, 4, 4] }, { 1: [3, 2, 4], 3: [2, 'ร', 1] }), { v } = go(f), o = k => cell('k1', k);
+  ok('ลงเกรดเทอมใหม่ครั้งแรก: ร/มส ค้างในโครงไม่ถาม ไม่นับว่าแก้แล้ว', !v.items.some(x => x.t === '2') && o(0).g === '2' && o(1).g === 'ร' && o(2).g === '1' && !('g_orig' in o(0)) && call('c', 'boot').list.find(x => x.i === sid(3)).t.every(t => t[8] === 0), [v.items, o(0)]); ok('ผลเทอม 1 ที่แก้ในเว็บยังอยู่', cell('a1', 1).g === '2' && v.n.kept === 1, cell('a1', 1));
+  const w = go(file({}, { 1: [3, 2, 4], 3: [2, 3, 1] })); ok('อัปรอบสอง ร มีผลใหม่ นับว่าแก้แล้วตามปกติ', w.v.items.some(x => x.k === 'fix' && x.t === '2') && o(1).g === '3' && val(o(1).g_orig) === 'ร', o(1)); fresh(); }
+{ ['preview', 'home', 'logs', 'imports', 'edit', 'undo', 'issues', 'reset', 'sync'].forEach(x => ok('แอดมินในมุมมองครูเรียก ' + x + ' ไม่ได้จริง', /เฉพาะ/.test(call('a', x, { as: 't', y: '2569' }).error))); const b = call('a', 'boot', { as: 't' }); ok('มุมมองครูยังดูผลได้ และเลิกแล้วสิทธิ์กลับมา', b.ok && !b.me.editor && !b.me.admin && call('a', 'imports').ok); ok('ครูส่งค่าอื่นมาก็ไม่ได้สิทธิ์เพิ่ม', !call('c', 'boot', { as: 'a' }).me.editor); }
 { const d = seed(); d.push(['n1', 'o', '', 'สามเณรไร้รหัส', 'หนึ่ง', 'ม.4/3', 2569, 1, JSON.stringify(G(S1, [4, 4, 4])), ''], ['n2', 'o', 0, 'สามเณรไร้รหัส', 'หนึง', 'ม.4/3', 2569, 2, JSON.stringify(G(S2, ['', '', ''])), ''], row('p1', 4, 1, G(S1, ['มส', 'มส', 'มส']))); fresh(d);
   const h = call('b', 'home', { y: '2569' }), z = h.sub.find(q => q.s === 'ท21101'); ok('หน้าแรก: วิชาที่ติด นับไม่รวมผู้พัก', z.n === 3 && z.ids.join() === sid(2), h.sub); ok('หน้าแรก: ไม่มีรหัสนับเป็นคน ไม่ซ้ำตามเทอม', h.noid.length === 1 && h.noid[0][1] === 'ม.4/3', h.noid); ok('หน้าแรก: ห้องที่ยังไม่มีผล', JSON.stringify(h.wait) === '[["2","ม.1/1"],["2","ม.4/3"]]', h.wait);
   ok('หน้าแรก: นับวิชาที่แก้ผ่านแล้ว', call('c', 'boot').list.find(x => x.i === sid(1)).t[0][8] === 1); ok('หน้าแรก: ปีผิดรูปแบบไม่รับ', !call('b', 'home', { y: 'x' }).ok); fresh(); }

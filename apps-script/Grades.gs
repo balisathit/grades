@@ -6,7 +6,7 @@
  * กติกานำเข้า (ไฟล์เดียวอัปกี่ครั้งก็ได้ ไม่ซ้อน ไม่ทับ)
  *   จับคู่ด้วย รหัสนักเรียน + ปี + เทอม + รหัสวิชา แล้วเทียบ 3 ค่า: ไฟล์ครั้งก่อน (f) · ในระบบตอนนี้ (g) · ไฟล์ครั้งนี้
  *   ช่องว่างในไฟล์ไม่ลบเกรด · เกรดที่แก้ในเว็บแล้ว ไฟล์ที่ยังเป็นค่าเดิมไม่ทับ · ต่างกันจริงให้คนตัดสิน · ไม่ลบแถวใครเพราะไม่มีในไฟล์ */
-const VER = '2570-01-01a', TZ = 'Asia/Bangkok';
+const VER = '2570-01-01b', TZ = 'Asia/Bangkok';
 const SHEET_ID = '1pJnXP81wV0ERWgdbBY42-XPVvSY6pFP-iMTomLGTPLU';               // ชีตของเว็บใหม่
 const OLD_SHEET = '1uLwuyjj2rikaiupnE7rUzf30YXq9toopQH9MHuF3ADQ';              // ชีตของเว็บเดิม อ่านอย่างเดียว
 const BACKUP_FOLDER = '15aqxbxkrGUdTnxnKFUd-0uGGIQ5u0csw', BK_KEEP = 60;
@@ -197,6 +197,7 @@ function who_(p) {
     if (!r.me || !r.me.key) throw needLogin_('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย LINE อีกครั้ง');
     u = { name: String(r.me.name), role: String(r.me.realRole || r.me.role) }; c.put(k, JSON.stringify(u), 300);
   }
+  if (p.as === 't') return { name: u.name, admin: false, editor: false };           // ดูมุมมองครู: ลดสิทธิ์ของคำขอนี้จริง ไม่ใช่แค่ซ่อนปุ่ม
   const admin = u.role === 'admin', n = norm_(u.name);
   return { name: u.name, admin, editor: admin || (n.length > 3 && rows_(PERM).some(r => norm_(r[0]) === n)) };
 }
@@ -328,6 +329,9 @@ function check_(p) {
  * on = ค่าเริ่มต้นว่าจะบันทึกหรือไม่ · ผู้นำเข้าติ๊กเปลี่ยนได้ */
 function diff_(T, all) {
   const ix = {}; all.forEach((r, i) => { if (/^\d{8}$/.test(r[C.SID])) { const k = r[C.SID] + '|' + r[C.Y] + '|' + r[C.T]; (ix[k] = ix[k] || []).push(i); } });
+  /* ห้อง+เทอมที่ยังไม่มีใครได้ผลจริง = ลงเกรดครั้งแรก · ร/มส ที่ค้างมากับโครงแถวไม่ใช่ผลที่ต้องแก้ จึงลงทับได้เลย ไม่ถาม และไม่จำว่า "เคยติด" */
+  const sent = {}, rk = r => [r[C.Y], r[C.T], r[C.CLS]].join('|'); all.forEach(r => { const q = sent[rk(r)] = sent[rk(r)] || { blank: 0, done: 0 }, g = parse_(r); if (!real_(g)) q.blank = 1; else if (g.some(o => ['', 'ร', 'มส'].indexOf(val_(o.g)) < 0)) q.done = 1; });
+  const first = r => { const q = sent[rk(r)]; return q.blank && !q.done; };
   const items = [], stop = [], plan = [], n = { cells: 0, same: 0, kept: 0, blank: 0, fresh: 0, people: 0, idle: 0 }, miss = [];
   T.forEach(t => {
     const seen = {};
@@ -355,7 +359,7 @@ function diff_(T, all) {
         if (c.c > 0 && Number(o.c) !== c.c) { items.push({ id: 'C' + id, k: 'cr', sid, name, t: t.t, s: key_(c.s), a: String(o.c), b: String(c.c), on: false }); pl.set.push({ s: o.s, cr: c.c, id: 'C' + id }); }
         if (c.g === '') { n.blank++; return; }
         if (c.g === now) { n.same++; if (was !== c.g) pl.set.push({ s: o.s, seen: c.g, quiet: 1 }); return; }
-        if (now === '') { n.fresh++; pl.set.push({ s: o.s, v: c.g, fill: 1 }); return; }
+        if (now === '' || (first(r) && !('g_orig' in o) && (now === 'ร' || now === 'มส'))) { n.fresh++; pl.set.push({ s: o.s, v: c.g, fill: 1 }); return; }
         if ('g_orig' in o || was !== now) { if (c.g === was || c.g === val_(o.g_orig)) { n.kept++; return; } it('conf', false); return; }   // ไฟล์ยังเป็นค่าเก่า → คงผลที่แก้ไว้
         if (BADG.indexOf(now) >= 0 && NUM.indexOf(c.g) >= 0) it('fix', true); else it('chg', false);
       });

@@ -57,6 +57,13 @@ with sync_playwright() as p:
         pg.wait_for_timeout(120); pg.pdf(path=f'{T}/p{nt}-{ns}.pdf', prefer_css_page_size=True); n = open(f'{T}/p{nt}-{ns}.pdf', 'rb').read().count(b'/Type /Page\n'); pg.set_viewport_size({'width': 710, 'height': 1039}); cut = pg.evaluate("[...document.querySelectorAll('#paper td,#paper th')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.textContent).slice(0,3)"); pg.set_viewport_size({'width': 390, 'height': 844}); ok(f'พิมพ์ {nt} เทอม เทอมละ {ns} วิชา = {want} หน้า ตัวหนังสือไม่ล้นช่อง', n == want and not cut, (n, cut))
         if SHOT: shutil.copy(f'{T}/p{nt}-{ns}.pdf', f'{SHOT}/print-{nt}-{ns}.pdf')
     pg = page('c'); pg.wait_for_selector('.st'); pg.click('#bnav [data-go=track]'); pg.click('#tg'); pg.wait_for_selector('.tk, .empty'); pg.click('.tk summary'); shot(pg, 'track2-390'); ok('รายงานติดตาม', pg.locator('.tk').count() > 0 and not pg.err, pg.err); pg.click('#tp'); pg.wait_for_timeout(120); ok('พิมพ์รายงานติดตาม', pg.evaluate("document.querySelectorAll('#paper tr').length") > 1)
+    # มุมมองครู + แถบบน
+    for w in (390, 1366):
+        pg = page('a', w, hash='#adm'); pg.wait_for_selector('#as:not([hidden])'); n0 = pg.locator('#tabs button').count(); pg.click('#as'); pg.wait_for_timeout(250); shot(pg, f'as-{w}')
+        ok(f'{w}px มุมมองครู: เหลือ 3 เมนู ไม่มีกล่องแก้ไข บอกชัดว่ากำลังดูแบบครู', n0 == 5 and pg.locator('#tabs button').count() == 3 and pg.locator('#asb').is_visible() and '· ครู' in pg.inner_text('#me') and pg.locator('.hzit').count() == 0 and not wide(pg)); pg.evaluate("go('find')"); pg.click('.st >> nth=0'); pg.wait_for_selector('.tc'); ok(f'{w}px มุมมองครู แก้เกรดไม่ได้', pg.locator('.ed').count() == 0)
+        if w == 390: pg.click('[data-x0]')
+        pg.click('#asx'); pg.wait_for_timeout(200); ok(f'{w}px กลับเป็นแอดมินได้', pg.locator('#tabs button').count() == 5 and not pg.locator('#asb').is_visible() and not pg.err, pg.err); pg.context.close()
+    pg = page('c'); pg.wait_for_selector('.st'); ok('ครูไม่เห็นปุ่มสลับมุมมอง มีปุ่มสลับงาน', not pg.locator('#as').is_visible() and pg.locator('#ttLink').is_visible())
     # หน้าแรก
     ok('เปิดเว็บมาเจอหน้าแรก', (lambda q: (q.wait_for_selector('.hzmap'), q.locator('#tabs button').first.inner_text() == 'หน้าแรก')[1])(page('c', hash='')))
     for w in (360, 390, 768, 1024, 1366, 1536):
