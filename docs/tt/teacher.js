@@ -1,7 +1,8 @@
 // หน้าครู: ตารางของฉัน + ห้องที่เป็นครูประจำชั้น + ค้นหาห้อง/ครู · ดูอย่างเดียว ไม่แก้ข้อมูล
 // ครูประจำชั้นมาจากระบบโฮมรูม · วันหยุด/วันพระมาจากระบบลงเวลา (คำสั่ง home ของ Timetable.gs)
 const TV = { as: false, home: null, sec: 'me', room: '', kind: 'class', pick: { class: '', teacher: '' }, d: -1, key: '' };
-const tvNarrow = () => innerWidth <= 800, tvBKK = () => { const s = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }); return { iso: s.slice(0, 10), min: +s.slice(11, 13) * 60 + +s.slice(14, 16) }; };
+/* จอแคบ หรือเครื่องที่ใช้นิ้วแตะเป็นหลัก (มือถือ ไอแพดทุกแนว) = แบบทีละวัน · คอมที่ใช้เมาส์ = ตารางเต็ม */
+const tvNarrow = () => matchMedia('(max-width: 800px), (pointer: coarse)').matches, tvBKK = () => { const s = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Bangkok' }); return { iso: s.slice(0, 10), min: +s.slice(11, 13) * 60 + +s.slice(14, 16) }; };
 let tvNow = tvBKK;                                                                     // ข้อทดสอบเปลี่ยนเวลาได้ที่นี่
 const tvAdd = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }, tvDow = iso => new Date(iso + 'T12:00:00Z').getUTCDay();
 const MTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], tvDate = iso => `${+iso.slice(8)} ${MTH[+iso.slice(5, 7) - 1]}`, tvWd = iso => tvDow(iso) === 6 ? 'เสาร์' : tvDow(iso) ? days[tvDow(iso) - 1] : 'อาทิตย์';
@@ -68,7 +69,7 @@ function tvTop(o) {
 const tvPr = (k, id, t) => `<button type="button" class="tt-b" data-pr="${k}" data-id="${PE(id)}">${t}</button>`;
 const TVI = { me: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M9 10v10M8 3v4M16 3v4"/></svg>', rm: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>', find: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' };
 function tvDraw() {
-    if (!CUR || !document.body.classList.contains('tv')) return; const me = tvMe(), R = tvMyRooms(me), el = $t('view-mine'), find = $t('nav-find').classList.contains('active'), nar = tvNarrow(); if (!R.includes(TV.room)) TV.room = R[0] || ''; if (!R.length || !nar) TV.sec = 'me';
+    if (!CUR || !document.body.classList.contains('tv')) return; document.body.classList.toggle('tv-n', tvNarrow()); const me = tvMe(), R = tvMyRooms(me), el = $t('view-mine'), find = $t('nav-find').classList.contains('active'), nar = tvNarrow(); if (!R.includes(TV.room)) TV.room = R[0] || ''; if (!R.length || !nar) TV.sec = 'me';
     const tm = pTerm(); $t('tvTerm').textContent = document.body.classList.contains('tv-one') && tm ? `ภาคเรียนที่ ${tm.t}/${tm.y}` : '';
     const nav = $t('tvNav'), on = find ? 'find' : TV.sec; nav.hidden = !nar; nav.innerHTML = [['me', 'ตารางของฉัน'], ...(R.length ? [['rm', 'ห้องประจำชั้น']] : []), ['find', 'ค้นหา']].map(x => `<button type="button" data-n="${x[0]}" ${x[0] === on ? 'aria-current="page"' : ''}>${TVI[x[0]]}${x[1]}</button>`).join('');
     nav.querySelectorAll('button').forEach(b => { b.onclick = () => { TV.d = -1; if (b.dataset.n === 'find') return tvGo('find'); TV.sec = b.dataset.n; tvGo('mine'); }; });
@@ -93,7 +94,7 @@ function tvGo(p) { switchTab(p); scrollTo(0, 0); }
 
 /* ---------- เปิด/ปิดหน้าครู ---------- */
 function tvMode(on) {
-    const b = document.body.classList, act = document.querySelector('.tt-tabs .active'); b.toggle('tv', on); b.toggle('tv-one', on && LIST.filter(t => t.st !== 'ลบ').length < 2); if (!on) { $t('tvNav').hidden = true; TV.as = false; } $t('tvAsb').hidden = !TV.as;
+    const b = document.body.classList, act = document.querySelector('.tt-tabs .active'); b.toggle('tv', on); b.toggle('tv-one', on && LIST.filter(t => t.st !== 'ลบ').length < 2); b.toggle('tv-n', on && tvNarrow()); if (!on) { $t('tvNav').hidden = true; TV.as = false; } $t('tvAsb').hidden = !TV.as;
     const want = on ? (/mine|find|export/.test(act.id) ? '' : 'nav-mine') : /mine|find/.test(act.id) ? 'nav-home' : ''; if (want) { act.classList.remove('active'); $t(want).classList.add('active'); }
 }
 async function tvLoad() {
