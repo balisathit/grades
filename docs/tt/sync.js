@@ -1,5 +1,5 @@
 // โหลด/บันทึกกับเซิร์ฟเวอร์ (apps-script/Timetable.gs) สิทธิ์ และการจัดการตารางแต่ละเทอม
-const TT_VER = '2570-01-01g';
+const TT_VER = '2570-01-01h';
 const TT_API = 'https://script.google.com/macros/s/AKfycbwfvIASShTBm-ON4K9LbuVMPZmVgSphL5teSqruUiHI-j64IsXrN1nC6iQpSshnyw34-Q/exec';   // ลิงก์ /exec ของ Timetable.gs
 const NFC_LOGIN = 'https://balisathit.github.io/nfc-attendance/?next=grades&p=tt';
 let RO = true, CUR = null, ME = null, LIST = [];
@@ -97,7 +97,7 @@ function manageT(first) {
         pub: () => run(async () => { await go(); await api('publish', { id: CUR.id, on: !on }); await re(CUR.id); }),
         dup: () => ask('ชื่อโปรเจกต์สำเนา', CUR.name + ' สำเนา', async n => { await go(); const r = await api('create', { name: n, from: CUR.id }); await re(r.t.id); }),
         ren: () => ask('ชื่อใหม่', CUR.name, async n => { await go(); await api('rename', { id: CUR.id, name: n }); await re(CUR.id); }),
-        new: () => { ask('ชื่อโปรเจกต์ใหม่ เช่น ตารางสอน 1/2570', '', async n => { const from = ($t('mFrom') || {}).value || ''; await go(); const r = await api('create', from ? { name: n, from } : { name: n }); await re(r.t.id); });
+        new: () => { ask('ชื่อโปรเจกต์ใหม่ เช่น ตารางสอน 1/2570', '', async n => { const from = ($t('mFrom') || {}).value || ''; await go(); const r = await api('create', from ? { name: n, from } : { name: n, data: { teacherList: [], classList: [], subjectMapping: [], schedules: [], activities: [{ id: uid_('act_'), ...STD_ACT }] } }); await re(r.t.id); });
             $t('mOk').textContent = 'สร้าง'; $t('mOk').parentElement.insertAdjacentHTML('afterend', `<label style="display:block;margin-top:10px;font-weight:600;font-size:14px">เริ่มจาก <select id="mFrom"><option value="">ว่างเปล่า</option>${LIST.filter(t => t.st !== 'ลบ').map(t => `<option value="${PE(t.id)}">คัดลอกจาก ${PE(t.name)}</option>`).join('')}</select></label>`); },
         del: () => sure('ลบ “' + PE(CUR.name) + '”? กู้คืนได้ภายหลัง', 'ลบโปรเจกต์นี้', async () => { await go(); await api('remove', { id: CUR.id }); await re(); }),
         bk: () => run(async () => { const r = await api('backups', { id: CUR.id }); d.querySelectorAll('button').forEach(b => { b.disabled = false; }); $t('mMsg').textContent = ''; $t('mMore').innerHTML = '<h3>ชุดสำรอง</h3>' + (r.bk.map(b => `<div class="tt-row"><span>${bkTxt(b.k)} · ${PE(b.tag)}</span><button class="tt-b" data-k="${PE(b.k)}">ย้อนกลับไปชุดนี้</button></div>`).join('') || '<p>ยังไม่มีชุดสำรอง</p>'); $t('mMore').querySelectorAll('[data-k]').forEach(b => { b.onclick = () => sure('ย้อนกลับไปชุด ' + bkTxt(b.dataset.k) + '? ระบบสำรองของปัจจุบันไว้ก่อน', 'ย้อนกลับ', async () => { await go(); await api('restore', { id: CUR.id, k: b.dataset.k }); await re(CUR.id); }); }); }),

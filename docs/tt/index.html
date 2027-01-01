@@ -264,6 +264,22 @@ dialog.tt-d { border: 0; border-radius: 12px; padding: 22px; width: min(640px, c
 .tt-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid #e2e8f0; padding: 7px 0; font-size: 14px; }
 .timetable .schedule-block { padding: 4px 3px 4px 4px; } .timetable .merge-badge { right: 4px; } .timetable .block-code { white-space: nowrap; overflow: hidden; }
 body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .schedule-block { cursor: default; }
+/* ตั้งต้นเทอม */
+.su-top { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 14px; margin-bottom: 14px; } .su-card, .su-main { background: #fff; border-radius: 14px; padding: 12px 18px; } .su-card, .su-hd { display: flex; align-items: center; gap: 11px; } .su-card h2, .su-hd h2 { border: 0; padding: 0; margin: 0; font: 500 18px Mitr, Plex; }
+.su-v { background: #f2edfb; } .su-v .su-no { background: #7a5bb8; } #suAct { font-size: 14px; } .su-no { width: 29px; height: 29px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 600; flex: none; } .su-ct { font-weight: 600; color: var(--primary); background: #e6edf6; border-radius: 99px; padding: 2px 12px; font-size: 14px; white-space: nowrap; } .su-sp { flex: 1; }
+.su-main { padding: 16px 18px; } .su-hd { flex-wrap: wrap; margin-bottom: 12px; } .su-ck { display: flex; gap: 7px; align-items: center; font-size: 14px; cursor: pointer; } .su-ck input { width: 17px; height: 17px; accent-color: var(--primary); } .su-h { color: #54617a; font-size: 13.5px; margin: 0 0 8px; }
+.su-sc { overflow: auto; max-height: calc(100vh - 345px); min-height: 300px; border: 1px solid #dbe4ef; border-radius: 10px; } #suGrid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14.5px; } #suGrid th, #suGrid td { padding: 0; text-align: center; border-bottom: 1px solid #edf1f6; min-width: 46px; background: #fff; }
+#suGrid thead th { position: sticky; top: 0; z-index: 3; height: 32px; background: #f4f7fb; font-size: 13.5px; color: #3c4a61; } #suGrid thead tr:nth-child(2) th { top: 32px; } #suGrid th:first-child { position: sticky; left: 0; z-index: 2; text-align: left; min-width: 215px; } #suGrid thead th:first-child, #suGrid tfoot th { z-index: 4; padding-left: 12px; } #suGrid .g { border-left: 2px solid #cfd9e6; }
+#suGrid tfoot > tr > * { position: sticky; bottom: 0; background: #e9f4ec !important; color: #166534; font-weight: 600; height: 34px; z-index: 3; } #suGrid tfoot .over { background: #fee2e2 !important; color: #b91c1c; }
+.su-c { width: 100%; height: 31px; border: 0 !important; border-radius: 0 !important; background: none; text-align: center; font: 600 15px Plex; color: #14233a; padding: 0 !important; } .su-c:focus { outline: 2.5px solid var(--primary); outline-offset: -2px; background: #eef4fb; } .su-c:placeholder-shown { background: none; } #suGrid td:hover { background: #eef4fb; } .su-c.two { cursor: pointer; text-decoration: underline dotted #b45309 2px; } #suGrid td small { display: block; font-size: 11.5px; color: #54617a; margin-top: -5px; padding-bottom: 3px; white-space: nowrap; }
+.su-n { border: 0; background: none; width: 100%; text-align: left; padding: 6px 12px; font-size: 14.5px; cursor: pointer; color: #14233a; } .su-n:hover { color: var(--primary); text-decoration: underline; } #suGrid tbody tr:hover > * { background: #f5f9fe; }
+.su-bar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #14233a; color: #fff; border-radius: 12px; padding: 10px 16px; display: flex; gap: 14px; align-items: center; font-size: 14.5px; z-index: 300; box-shadow: 0 8px 26px rgba(0,0,0,.3); }
+.su-lv { display: grid; grid-template-columns: 64px 1fr; padding: 8px 0; border-top: 1px solid #edf1f6; } .su-lv b { padding-top: 7px; } .su-lv > div { display: flex; flex-wrap: wrap; gap: 7px; } .su-lv small { color: #54617a; font-weight: 400; } .su-p { border-style: dashed; color: var(--primary); min-width: 42px; }
+.su-f { display: block; font-weight: 600; font-size: 14px; margin-top: 10px; } .su-f input, .su-f textarea { display: block; width: 100%; margin-top: 4px; box-sizing: border-box; } .su-f textarea { border: 1px solid #b6c3d4; border-radius: 8px; padding: 9px 11px; font-size: 14.5px; }
+.su-tl { columns: 2; column-gap: 18px; } .su-tl button { display: flex; gap: 10px; width: 100%; border: 0; border-top: 1px solid #edf1f6; background: none; text-align: left; padding: 7px 4px; font-size: 14.5px; cursor: pointer; break-inside: avoid; color: #14233a; } .su-tl button:hover { background: #eef4fb; } .su-tl i { font-style: normal; color: #7b889d; width: 22px; text-align: right; }
+.su-sl { display: grid; grid-template-columns: 74px 90px 1fr; gap: 10px; align-items: center; margin-top: 6px; } .su-sl span { color: #54617a; font-size: 13.5px; } .su-sl [data-cd] { grid-column: span 1; width: 150px; } .su-sl:has([data-cd]) { grid-template-columns: 90px 160px 1fr; } .su-2 { display: grid; grid-template-columns: 1fr 120px 70px; gap: 4px 10px; border-top: 1px solid #edf1f6; padding: 10px 0; font-size: 13.5px; } .su-2 input { width: 100%; } .su-2 small { grid-column: 1/-1; color: #54617a; }
+.su-ac { display: grid; grid-template-columns: 1fr 1.3fr .7fr auto; gap: 8px; align-items: end; font-size: 13.5px; font-weight: 600; padding: 8px 0 12px; border-top: 1px solid #edf1f6; } .su-ac input, .su-ac select { width: 100%; margin-top: 3px; } .tt-b.dg { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+@media (max-width: 1100px) { .su-top { grid-template-columns: 1fr; } .su-tl { columns: 1; } #suGrid th:first-child { min-width: 140px; } .su-ac { grid-template-columns: 1fr 1fr; } .su-bar { width: calc(100vw - 50px); flex-wrap: wrap; } }
 /* หน้าพิมพ์ */
 .pp { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 16px; }
 .pp-l { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; min-height: 0; } .pp-l input[type=search] { margin: 10px 0 6px; width: 100%; }
@@ -292,7 +308,7 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
   <button class="tt-b p ed" id="ttNew">+ สร้างโปรเจกต์ใหม่</button>
   <button class="tt-b ed" id="ttMan">จัดการโปรเจกต์นี้</button>
   <button class="tt-st ed" id="ttSt" type="button" aria-live="polite"></button>
-  <nav class="tt-tabs" aria-label="เมนูตารางสอน"><button id="nav-home" class="active" onclick="switchTab('home')">ตาราง</button><button id="nav-export" onclick="switchTab('export')">พิมพ์ / ส่งออก</button><button id="nav-manage" class="ed" onclick="switchTab('manage')">ข้อมูลครู ห้อง วิชา</button></nav>
+  <nav class="tt-tabs" aria-label="เมนูตารางสอน"><button id="nav-home" class="active" onclick="switchTab('home')">ตาราง</button><button id="nav-export" onclick="switchTab('export')">พิมพ์ / ส่งออก</button><button id="nav-manage" class="ed" onclick="switchTab('manage')">ตั้งต้นเทอม</button></nav>
 </div>
 <div id="ttGate" class="tt-gate"><p>กำลังเปิดระบบ…</p></div>
 <div class="container" id="ttApp" hidden>
@@ -379,109 +395,20 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
         </div>
 
 <div id="view-manage" class="hidden">
-            <div class="panel" style="background: #eef2ff; border: 1px solid #c7d2fe;">
-                <h2 style="border-left-color: var(--primary);">นำเข้าและส่งออกข้อมูล (Excel)</h2>
-                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
-                    <button class="btn-primary" style="background: var(--primary);" onclick="exportTemplate()">📥 1. ดาวน์โหลด Template Excel</button>
-                    <div style="width: 1px; height: 30px; background: #cbd5e1;"></div>
-                    <input type="file" id="excelUpload" accept=".xlsx, .xls" style="background: white;">
-                    <button class="btn-primary btn-success" onclick="importExcel()">📤 2. อัปโหลดและนำเข้าข้อมูล</button>
-                </div>
-            </div>
-
-            <div class="manage-layout">
-                <div class="panel">
-                    <h2>1. จัดการชั้นเรียนและห้องเรียน</h2>
-                    <div style="display: flex; gap: 8px; flex-direction: column; margin-bottom: 15px;">
-                        <input type="text" id="newClassFullName" placeholder="ชื่อเต็ม เช่น ม.1/1, ชั้นประถมศึกษา วัดXXX ห้อง 1">
-                        <input type="text" id="newClassShortName" placeholder="ชื่อย่อ (ถ้าว่างจะใช้ชื่อเต็ม) เช่น ประถมXXX 1">
-                        <input type="text" id="newClassRoomName" placeholder="ชื่อห้อง/สถานที่ (บรรทัดที่ 4) เช่น ห้องเรียนวัดคอนจัน">
-                        <button class="btn-primary btn-success" onclick="addClass()">+ เพิ่มชั้นเรียน</button>
-                    </div>
-                    <div id="classListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
-                </div>
-
-                <div class="panel">
-                    <h2>2. จัดการรายชื่อครูผู้สอน</h2>
-                    <div style="display: flex; gap: 10px; flex-direction: column; margin-bottom: 15px;">
-                        <input type="text" id="newTeacherName" placeholder="ระบุชื่อ-นามสกุลครู">
-                        <button class="btn-primary btn-success" onclick="addTeacher()">+ เพิ่มรายชื่อครู</button>
-                    </div>
-                    <div id="teacherListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
-                </div>
-
-                <div class="panel">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
-                        <h2 style="margin: 0;">3. จัดการรายวิชา</h2>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <label style="font-weight: bold; color: #1e293b; font-size: 14px;">ชั้นเรียน:</label>
-                            <select id="manageSubjectClassSelector" onchange="renderSubjects()" style="min-width: 100px; padding: 6px 10px; background: #f8fafc; border-color: var(--primary);"></select>
-                        </div>
-                    </div>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 8px;">
-                        <input type="text" id="newSubName" placeholder="ชื่อวิชา" style="flex: 2; min-width: 120px;">
-                        <input type="text" id="newSubShortName" placeholder="ชื่อย่อ (ถ้ามี)" style="flex: 1; min-width: 100px;">
-                        <input type="text" id="newSubCode" placeholder="รหัสวิชา" style="flex: 1; min-width: 80px;">
-                        <select id="newSubHours" style="flex: 1; min-width: 100px;">
-                            <option value="1">1 ชม./สัปดาห์</option>
-                            <option value="2">2 ชม./สัปดาห์</option>
-                            <option value="3">3 ชม./สัปดาห์</option>
-                            <option value="4">4 ชม./สัปดาห์</option>
-                            <option value="5">5 ชม./สัปดาห์</option>
-                        </select>
-                        <button class="btn-primary btn-success" onclick="addSubject()" style="white-space: nowrap;">+ เพิ่ม</button>
-                    </div>
-                    <div style="margin-bottom: 15px;">
-                        <button class="btn-primary" style="background:var(--primary); font-size:13px;" onclick="copySubjectsFromClass()">📋 คัดลอกวิชาจากห้องอื่น</button>
-                    </div>
-                    <div id="subjectListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
-                </div>
-
-                <div class="panel">
-                <h2>4. จัดการกิจกรรม <small style="font-weight: normal; color: #64748b; font-size: 13px;">(ปรากฏในตารางทุกห้องอัตโนมัติ)</small></h2>
-                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 15px;">
-                    <div style="display: flex; flex-direction: column; gap: 4px; flex: 2; min-width: 150px;">
-                        <label style="font-size: 13px; font-weight: bold; color: #475569;">ชื่อกิจกรรม</label>
-                        <input type="text" id="newActName" placeholder="เช่น ประชุม, กิจกรรมชุมนุม">
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <label style="font-size: 13px; font-weight: bold; color: #475569;">ระยะเวลา (คาบ)</label>
-                        <select id="newActDuration">
-                            <option value="1">1 คาบ</option>
-                            <option value="2">2 คาบ</option>
-                            <option value="3">3 คาบ</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <label style="font-size: 13px; font-weight: bold; color: #475569;">วัน</label>
-                        <select id="newActDay">
-                            <option value="0">จันทร์</option>
-                            <option value="1">อังคาร</option>
-                            <option value="2">พุธ</option>
-                            <option value="3">พฤหัสบดี</option>
-                            <option value="4">ศุกร์</option>
-                        </select>
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 4px;">
-                        <label style="font-size: 13px; font-weight: bold; color: #475569;">เริ่มคาบที่</label>
-                        <select id="newActPeriod">
-                            <option value="1">คาบ 1 (08.40-09.30)</option>
-                            <option value="2">คาบ 2 (09.30-10.20)</option>
-                            <option value="3">คาบ 3 (10.20-11.10)</option>
-                            <option value="5">คาบ 5 (12.30-13.20)</option>
-                            <option value="6">คาบ 6 (13.20-14.10)</option>
-                            <option value="7">คาบ 7 (14.10-15.00)</option>
-                            <option value="8">คาบ 8 (15.00-15.50)</option>
-                        </select>
-                    </div>
-                    <button class="btn-primary btn-success" onclick="addActivity()" style="white-space: nowrap;">+ เพิ่มกิจกรรม</button>
-                </div>
-                <div id="activityListContainer" class="list-container" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));"></div>
-                </div>
-            </div>
+          <div class="su-top">
+            <div class="su-card"><span class="su-no">1</span><h2>ห้องเรียน</h2><span class="su-ct" id="suRooms"></span><span class="su-sp"></span><button class="tt-b" id="suRoomB">ดู / แก้</button></div>
+            <div class="su-card"><span class="su-no">2</span><h2>ครู</h2><span class="su-ct" id="suTeach"></span><span class="su-sp"></span><button class="tt-b" id="suTeachB">ดู / แก้</button></div>
+            <div class="su-card su-v"><span class="su-no">4</span><div id="suAct"></div><span class="su-sp"></span><button class="tt-b" id="suActB">แก้</button></div>
+          </div>
+          <div class="su-main">
+            <div class="su-hd"><span class="su-no">3</span><h2>ห้องไหนเรียนวิชาอะไร กี่ชั่วโมงต่อสัปดาห์</h2><span class="su-sp"></span><label class="su-ck"><input type="checkbox" id="suCode">แสดงรหัสวิชา</label><button class="tt-b" id="suUndo">↩ ย้อนกลับ</button><button class="tt-b" id="suXl">Excel</button><button class="tt-b p" id="suAdd">+ เพิ่มวิชา</button></div>
+            <div class="su-sc"><table id="suGrid"></table></div>
+            <p class="su-h" style="margin:10px 0 0">พิมพ์ตัวเลขลงช่องได้เลย กด Enter หรือลูกศรเพื่อไปช่องถัดไป ลบตัวเลข = ห้องนั้นไม่เรียน · กดชื่อวิชาเพื่อแก้ชื่อและรหัส</p>
+          </div>
+          <div class="su-bar" id="suBar" role="status" hidden><span id="suMsg"></span><button class="tt-b" id="suDo"></button></div>
         </div>
 </div>
-    <div id="autoSchedModal" class="modal-overlay">
+<div id="autoSchedModal" class="modal-overlay">
         <div class="modal-content" style="max-width:480px;">
             <div class="modal-header">⚡ จัดตารางอัตโนมัติ</div>
             <div class="modal-body">
@@ -569,9 +496,11 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
     </div>
 <div id="projectLoadingOverlay" class="project-loading-overlay"><div class="project-loading-card"><div class="project-loading-spinner"></div><div class="project-loading-label" id="projectLoadingLabel">กำลังเปิดตาราง</div><div class="project-loading-name" id="projectLoadingName"></div></div></div>
 <dialog class="tt-d" id="ttDlg"></dialog>
+<dialog class="tt-d" id="ttAsk" style="width:min(460px,calc(100vw - 24px))"></dialog>
 <div id="ttPrint"></div>
 <script src="timetable.js"></script>
 <script src="print.js"></script>
+<script src="setup.js"></script>
 <script src="sync.js"></script>
 </body>
 </html>
