@@ -44,12 +44,12 @@ function pageHTML(mode, id, logo) {
         put(s.day, s.startPeriod, s.duration, ln(name, 1) + ln(s.subjectCode) + ln(who) + ln(place), bg);
     });
     activities.forEach(a => put(a.day, a.startPeriod, a.duration, `<div class="wr">${PE(a.name).replace(/\/\s*/g, '/<br/>')}</div>`, ''));
-    const la = pv('la'), ls = pNum('ls', 10, 45), img = la === 'none' ? '' : `<img src="${logo || 'seal.png'}" alt="" class="${la === 'center' ? 'mid' : ''}" style="width:${ls}mm;${la === 'left' ? 'left:' + Math.min(200, Math.max(0, +pv('lx') || 0)) + 'mm' : ''}"/>`;
+    const la = pv('la'), ls = pNum('ls', 10, 45), img = la === 'none' ? '' : `<img data-e="logo" src="${logo || 'seal.png'}" alt="" class="${la === 'center' ? 'mid' : ''}" style="width:${ls}mm;${la === 'left' ? 'left:' + Math.min(200, Math.max(0, +pv('lx') || 0)) + 'mm' : ''}"/>`;
     const title = (PRT.titles || {})[mode + '|' + id] || autoTitle(mode, id);
-    return `<div class="pg"><div class="ph">${img}<b class="ln" style="font-size:${pNum('ts', 12, 34)}pt">${PE(title)}</b><div style="font-size:${pNum('ss', 10, 30)}pt"><div class="ln">${PE(pv('sub'))}</div><div class="ln">${PE(pv('sem'))}</div></div></div>`
-        + `<table><tr><th><div class="cr"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="40" stroke="#000" stroke-width=".6"/></svg><i>เวลา</i><u>${pv('num') ? 'วัน/ตาราง' : 'วัน'}</u></div></th>${periods.map(p => `<th>${p.time}</th>`).join('')}</tr>`
+    return `<div class="pg"><div class="ph">${img}<b class="ln" data-e="title" style="font-size:${pNum('ts', 12, 34)}pt">${PE(title)}</b><div data-e="head" style="font-size:${pNum('ss', 10, 30)}pt"><div class="ln">${PE(pv('sub'))}</div><div class="ln">${PE(pv('sem'))}</div></div></div>`
+        + `<table data-e="table"><tr><th><div class="cr"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><line x1="0" y1="0" x2="100" y2="40" stroke="#000" stroke-width=".6"/></svg><i>เวลา</i><u>${pv('num') ? 'วัน/ตาราง' : 'วัน'}</u></div></th>${periods.map(p => `<th>${p.time}</th>`).join('')}</tr>`
         + days.map((d, i) => `<tr><td class="dd" style="font-size:16pt"><div class="bx">${pv('num') ? `วัน${d}/<br/>ตาราง ${i + 1}` : 'วัน' + d}</div></td>${periods.map(p => { if (p.isBreak) return i ? '' : '<td rowspan="5" class="br"><div>พักฉันภัตตาหารเพล</div></td>'; const c = M[i][p.id]; return c === 'x' ? '' : c ? `<td colspan="${c.n}"${c.bg ? ` style="background:${c.bg}"` : ''}><div class="bx" style="font-size:${pNum('fs', 9, 26)}pt">${c.h}</div></td>` : '<td></td>'; }).join('')}</tr>`).join('')
-        + `</table><div class="pf" style="font-size:${pNum('ns', 8, 24)}pt">${PE(pv('note'))}</div></div>`;
+        + `</table><div class="pf" data-e="note" style="font-size:${pNum('ns', 8, 24)}pt">${PE(pv('note'))}</div></div>`;
 }
 /* ย่อเฉพาะตัวหนังสือที่ยาวเกินช่อง และจัดความสูงแถวให้พอดีกระดาษเสมอ */
 function fitPage(pg) {
@@ -65,47 +65,82 @@ function fitPage(pg) {
 }
 const fontsIn = () => Promise.all([document.fonts.load('16px SRB', 'กa'), document.fonts.load('bold 16px SRB', 'กa')]);
 
-/* ---------- หน้าจอ ---------- */
-const pList = () => pMode === 'class' ? classList.map(c => c.fullName) : teacherList;
-function openPrint() { if (!pList().includes(pId)) pId = pMode === 'teacher' ? document.getElementById('teacherSelector').value || teacherList[0] || '' : document.getElementById('classSelector').value || (classList[0] || {}).fullName || ''; drawBar(); drawSet(); drawSheet(); }
-function drawBar() {
-    const n = classList.length + teacherList.length;
-    document.getElementById('ttPa').innerHTML = `<select id="pMode" aria-label="ชนิดตาราง"><option value="class">ตารางเรียน (ห้อง)</option><option value="teacher">ตารางสอน (ครู)</option></select><select id="pId" aria-label="เลือกใบ">${pList().map(x => `<option>${PE(x)}</option>`).join('')}</select><button class="tt-b" id="pPrev" aria-label="ใบก่อนหน้า">‹</button><button class="tt-b" id="pNext" aria-label="ใบถัดไป">›</button>
-      <button class="tt-b p" id="pOne">พิมพ์ / PDF ใบนี้</button><button class="tt-b" id="pAll">พิมพ์ / PDF ${pMode === 'class' ? 'ทุกห้อง' : 'ทุกครู'} (${pList().length})</button><button class="tt-b" id="pEvery">ทั้งหมด (${n})</button><button class="tt-b" id="pPng">ภาพ PNG ใบนี้</button><button class="tt-b" id="pZip">ภาพทุกใบ (ZIP)</button>
-      <div style="flex-basis:100%;font-size:13px;color:#54617a">ต้องการไฟล์ PDF: ในหน้าต่างพิมพ์ เลือกปลายทางเป็น “บันทึกเป็น PDF” ใช้ฟอนต์และตราในเว็บ ไม่ต้องอัปโหลด</div>`;
-    const g = k => document.getElementById(k), step = d => { const a = pList(); pId = a[(a.indexOf(pId) + d + a.length) % a.length] || ''; g('pId').value = pId; drawSet(); drawSheet(); };
-    g('pMode').value = pMode; g('pId').value = pId; g('pMode').onchange = e => { pMode = e.target.value; pId = ''; openPrint(); }; g('pId').onchange = e => { pId = e.target.value; drawSet(); drawSheet(); };
-    g('pPrev').onclick = () => step(-1); g('pNext').onclick = () => step(1);
-    const cur = () => [[pMode, pId]], all = m => (m === 'class' ? classList.map(c => c.fullName) : teacherList).map(x => [m, x]);
-    g('pOne').onclick = () => doPrint(cur(), pFile(pMode, pId)); g('pAll').onclick = () => doPrint(all(pMode), (pMode === 'class' ? 'ตารางเรียนทุกห้อง ' : 'ตารางสอนทุกครู ') + CUR.name); g('pEvery').onclick = () => doPrint([...all('class'), ...all('teacher')], 'ตารางทั้งหมด ' + CUR.name);
-    g('pPng').onclick = () => savePng(cur()); g('pZip').onclick = () => savePng([...all('class'), ...all('teacher')]);
-    if (!pId) g('ttPa').querySelectorAll('.tt-b').forEach(b => { b.disabled = true; });
-}
+/* ---------- หน้าจอ (แบบ ข): ซ้ายเลือกใบ ขวากระดาษเต็มใบ กดบนกระดาษเพื่อแก้ ---------- */
+const pSel = new Set(), pG = k => document.getElementById(k), pKey = () => pMode + '|' + pId;
+const pList = m => { const a = (m || pMode) === 'class' ? classList.map(c => c.fullName) : teacherList.slice(); if ((m || pMode) === 'teacher' && RO) { const me = mine_(); if (me) a.sort((x, y) => (y === me) - (x === me)); } return a; };
 const pFile = (m, id) => ((m === 'class' ? 'ตารางเรียน ' : 'ตารางสอน ') + id).replace(/[\\/:*?"<>|]/g, '-');
+const pPick = () => pSel.size ? ['class', 'teacher'].flatMap(m => pList(m).filter(x => pSel.has(m + '|' + x)).map(x => [m, x])) : pId ? [[pMode, pId]] : [];
+function openPrint() {
+    [...pSel].forEach(k => { const [m, ...r] = k.split('|'); if (!pList(m).includes(r.join('|'))) pSel.delete(k); });
+    if (!pList().includes(pId)) pId = pMode === 'teacher' ? pG('teacherSelector').value || pList()[0] || '' : pG('classSelector').value || pList()[0] || '';
+    closePop(); pG('ppQ').value = ''; drawList(); drawBar(); drawSheet();
+}
+function drawList() {
+    const q = pG('ppQ').value.replace(/\s/g, ''), a = pList().filter(x => !q || (x + getShortName(x)).replace(/\s/g, '').includes(q)), on = a.filter(x => pSel.has(pMode + '|' + x)).length, all = pG('ppAll');
+    document.querySelectorAll('[data-pm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pm === pMode));
+    all.checked = a.length > 0 && on === a.length; all.indeterminate = on > 0 && on < a.length; all.disabled = !a.length; pG('ppAllT').textContent = q ? 'เลือกที่ค้นเจอ' : pMode === 'class' ? 'เลือกทุกห้อง' : 'เลือกครูทุกท่าน';
+    pG('ppList').innerHTML = a.map(x => `<div class="pp-it${x === pId ? ' on' : ''}"><input type="checkbox" data-c="${PE(x)}" aria-label="เลือกพิมพ์ ${PE(x)}" ${pSel.has(pMode + '|' + x) ? 'checked' : ''}><button type="button" data-v="${PE(x)}" ${x === pId ? 'aria-current="true"' : ''}>${PE(x)}</button></div>`).join('') || `<p style="padding:8px;color:#54617a">${q ? 'ไม่พบชื่อนี้' : 'ยังไม่มีข้อมูล'}</p>`;
+    all.onchange = () => { a.forEach(x => pSel[all.checked ? 'add' : 'delete'](pMode + '|' + x)); drawList(); drawBar(); };
+    pG('ppList').querySelectorAll('[data-c]').forEach(e => { e.onchange = () => { pSel[e.checked ? 'add' : 'delete'](pMode + '|' + e.dataset.c); const t = pG('ppList').scrollTop; drawList(); drawBar(); pG('ppList').scrollTop = t; }; });
+    pG('ppList').querySelectorAll('[data-v]').forEach(e => { e.onclick = () => { pId = e.dataset.v; closePop(); pG('ppList').querySelectorAll('.pp-it').forEach(r => r.classList.toggle('on', r.contains(e))); drawBar(); drawSheet(); }; });
+}
+function drawBar() {
+    const n = pSel.size, g = pG('ppGo'), i = pG('ppImg'), w = n ? `ที่เลือก (${n})` : 'ใบนี้'; g.textContent = 'พิมพ์ / PDF ' + w; i.textContent = 'บันทึกภาพ ' + w; g.disabled = i.disabled = !n && !pId; pG('ppClr').hidden = !n;
+    pG('ppTip').textContent = RO ? '' : 'กดที่หัวเรื่อง ตรา ตาราง หรือหมายเหตุบนกระดาษเพื่อแก้'; pG('ppLogo').hidden = RO || pv('la') !== 'none';
+}
+document.querySelectorAll('[data-pm]').forEach(b => { b.onclick = () => { if (pMode === b.dataset.pm) return; pMode = b.dataset.pm; pId = ''; openPrint(); }; });
+pG('ppQ').oninput = drawList; pG('ppClr').onclick = () => { pSel.clear(); drawList(); drawBar(); };
+pG('ppLogo').onclick = () => { PRT.la = 'left'; pSave(); drawBar(); };
+pG('ppGo').onclick = () => { const a = pPick(); doPrint(a, a.length === 1 ? pFile(...a[0]) : 'ตาราง ' + a.length + ' ใบ ' + CUR.name); };
+pG('ppImg').onclick = () => savePng(pPick());
+const pSave = () => { saveDataToServer(); return drawSheet(); };
+
 async function drawSheet() {
-    const el = document.getElementById('ttSheet'); if (!pId) { el.style.cssText = ''; el.innerHTML = '<p style="padding:30px;text-align:center">ยังไม่มีข้อมูลให้พิมพ์</p>'; return; }
-    await fontsIn(); el.innerHTML = pageHTML(pMode, pId); const pg = el.firstElementChild; fitPage(pg); scaleSheet();
+    const el = pG('ttSheet'); if (!pId) { el.style.cssText = ''; el.innerHTML = '<p style="padding:30px;text-align:center">ยังไม่มีข้อมูลให้พิมพ์ เพิ่มห้องหรือครูที่ “ข้อมูลครู ห้อง วิชา” ก่อน</p>'; return; }
+    const k = pKey(); await fontsIn(); if (k !== pKey()) return; el.innerHTML = pageHTML(pMode, pId); fitPage(el.firstElementChild); scaleSheet();
+    if (!RO) el.querySelectorAll('[data-e]').forEach(z => { z.tabIndex = 0; z.setAttribute('role', 'button'); z.setAttribute('aria-label', 'แก้' + PZ[z.dataset.e][0]); z.classList.toggle('pick', z.dataset.e === pOpen); z.onclick = () => openPop(z.dataset.e); z.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); openPop(z.dataset.e); } }; });
 }
-function scaleSheet() { const el = document.getElementById('ttSheet'), pg = el.querySelector('.pg'); if (!pg) return; const w = document.getElementById('ttView').clientWidth - 32, k = Math.min(1.25, w / pg.offsetWidth); if (k <= 0) return; pg.style.transform = `scale(${k})`; el.style.width = pg.offsetWidth * k + 'px'; el.style.height = pg.offsetHeight * k + 'px'; }
-addEventListener('resize', scaleSheet);
-function drawSet() {
-    const el = document.getElementById('ttSet'); document.querySelector('.tt-pw').style.gridTemplateColumns = RO ? 'minmax(0,1fr)' : ''; el.hidden = RO; if (RO) return;
-    const num = (k, t, a, b) => `<label>${t}<input type="number" data-k="${k}" min="${a}" max="${b}" step="0.5" value="${PE(pv(k))}"></label>`, hl = pv('hl') || [];
-    el.innerHTML = `<h3>หัวเรื่องของใบนี้</h3><input id="pTitle" value="${PE((PRT.titles || {})[pMode + '|' + pId] || '')}" placeholder="${PE(autoTitle(pMode, pId))}" aria-label="หัวเรื่องของใบนี้"><p style="margin:4px 0 0;font-size:12.5px;color:#54617a">เว้นว่าง = ใช้หัวเรื่องอัตโนมัติ</p>
-      <h3>ข้อความทุกใบ</h3><label>ชื่อโรงเรียน<textarea data-k="sub" style="min-height:58px">${PE(pv('sub'))}</textarea></label><label>ภาคเรียน<input data-k="sem" value="${PE(pv('sem'))}" placeholder="ภาคเรียนที่ 1 ปีการศึกษา 2570"></label><label>ท้ายตาราง<textarea data-k="note">${PE(pv('note'))}</textarea></label>
-      <h3>ขนาดตัวอักษร (พอยต์)</h3><div class="tt-two">${num('fs', 'ในตาราง', 9, 26)}${num('ts', 'หัวเรื่อง', 12, 34)}${num('ss', 'ชื่อโรงเรียน', 10, 30)}${num('ns', 'ท้ายตาราง', 8, 24)}</div><p style="margin:6px 0 0;font-size:12.5px;color:#54617a">คำที่ยาวเกินช่อง ระบบย่อให้เฉพาะคำนั้น</p>
-      <h3>ตราโรงเรียน</h3><div class="tt-two"><label>ตำแหน่ง<select data-k="la"><option value="left">ซ้าย</option><option value="center">กลาง</option><option value="none">ไม่แสดง</option></select></label>${num('ls', 'ขนาด (มม.)', 10, 45)}${num('lx', 'ห่างจากซ้าย (มม.)', 0, 200)}</div>
-      <h3>แสดงในตาราง</h3><label class="ck"><input type="checkbox" data-k="num" ${pv('num') ? 'checked' : ''}>“ตาราง 1–5” ใต้ชื่อวัน</label><label class="ck"><input type="checkbox" data-k="room" ${pv('room') ? 'checked' : ''}>สถานที่เรียนในตารางครู</label>
-      <h3>สีพื้นห้องในตารางครู</h3>${hl.map((r, i) => `<div class="tt-hl"><input type="color" data-hl="${i}" value="${pCol(r.k)}" aria-label="สี"><span>${PE(getShortName(r.c))}</span><button class="tt-b r" data-hx="${i}" style="padding:2px 9px">เอาออก</button></div>`).join('')}<label>เพิ่มห้อง<select id="pHl"><option value="">เลือกห้อง</option>${classList.filter(c => !hl.some(r => r.c === c.fullName)).map(c => `<option>${PE(c.fullName)}</option>`).join('')}</select></label>
-      <div class="tt-acts" style="margin-top:16px"><button class="tt-b" id="pReset">กลับเป็นค่าตั้งต้น</button></div>`;
-    const sv = re => { saveDataToServer(); if (re) drawSet(); drawSheet(); }, copy = () => (pv('hl') || []).map(r => ({ ...r }));
-    el.querySelector('[data-k=la]').value = pv('la');
-    el.querySelectorAll('[data-k]').forEach(x => { x.onchange = () => { const v = x.type === 'checkbox' ? x.checked : x.type === 'number' ? (x.value === '' ? undefined : +x.value) : x.value; if (v === undefined || v === '') delete PRT[x.dataset.k]; else PRT[x.dataset.k] = v; sv(v === undefined || v === ''); }; });
-    document.getElementById('pTitle').onchange = e => { PRT.titles = PRT.titles || {}; const v = e.target.value.trim(), k = pMode + '|' + pId; if (v) PRT.titles[k] = v; else delete PRT.titles[k]; sv(); };
-    el.querySelectorAll('[data-hl]').forEach(x => { x.onchange = () => { const a = copy(); a[+x.dataset.hl].k = x.value; PRT.hl = a; sv(); }; }); el.querySelectorAll('[data-hx]').forEach(x => { x.onclick = () => { const a = copy(); a.splice(+x.dataset.hx, 1); PRT.hl = a; sv(1); }; });
-    document.getElementById('pHl').onchange = e => { if (!e.target.value) return; PRT.hl = [...copy(), { c: e.target.value, k: '#fdf58f' }]; sv(1); };
-    document.getElementById('pReset').onclick = () => showConfirm('ล้างการปรับแต่งหน้าพิมพ์ของตารางนี้ทั้งหมด กลับเป็นค่าตั้งต้น?', () => { PRT = {}; sv(1); });
+function scaleSheet() {
+    const el = pG('ttSheet'), pg = el.querySelector('.pg'), st = pG('ttView'), pp = pG('ppWrap'); if (!pg || !st.clientWidth) return;
+    const wide = innerWidth > 1100; pp.style.height = wide ? Math.max(460, innerHeight - (pp.getBoundingClientRect().top + scrollY) - 18) + 'px' : '';
+    const k = Math.min((st.clientWidth - 28) / pg.offsetWidth, wide ? (st.clientHeight - 28) / pg.offsetHeight : 9); if (k <= 0) return; pg.style.transform = `scale(${k})`; el.style.width = pg.offsetWidth * k + 'px'; el.style.height = pg.offsetHeight * k + 'px';
 }
+addEventListener('resize', () => { scaleSheet(); placePop(); });
+
+/* กล่องแก้: เปิดข้างจุดที่กด แก้แล้วกระดาษเปลี่ยนทันทีและบันทึกเอง */
+let pOpen = '';
+const PZ = { title: ['หัวเรื่อง', 'เฉพาะใบนี้ · ขนาดใช้กับทุกใบ'], head: ['ชื่อโรงเรียนและภาคเรียน', 'ใช้กับทุกใบ'], logo: ['ตราโรงเรียน', 'ใช้กับทุกใบ'], note: ['หมายเหตุท้ายตาราง', 'ใช้กับทุกใบ'], table: ['ตาราง', 'ใช้กับทุกใบ'] };
+const PR_ = { title: ['ts'], head: ['sub', 'sem', 'ss'], logo: ['la', 'ls', 'lx'], note: ['note', 'ns'], table: ['fs', 'num', 'room', 'hl'] };
+function openPop(z) {
+    pOpen = z; const d = pG('ppPop'), st = (k, t, a, b, s) => `<div class="pp-st"><span>${t}</span><button type="button" class="tt-b" data-s="${k}" data-d="${-s}" data-a="${a}" data-b="${b}" aria-label="ลด${t}">−</button><b data-n="${k}">${pv(k)}</b><button type="button" class="tt-b" data-s="${k}" data-d="${s}" data-a="${a}" data-b="${b}" aria-label="เพิ่ม${t}">+</button></div>`;
+    const tx = (k, t, r) => `<label>${t}<textarea data-t="${k}" rows="${r}">${PE(pv(k))}</textarea></label>`, ck = (k, t) => `<label class="ck"><input type="checkbox" data-k="${k}" ${pv(k) ? 'checked' : ''}>${t}</label>`, hl = pv('hl') || [];
+    const body = {
+        title: () => `<textarea id="pTitle" rows="2" aria-label="หัวเรื่อง" placeholder="${PE(autoTitle(pMode, pId))}">${PE((PRT.titles || {})[pKey()] || autoTitle(pMode, pId))}</textarea>${st('ts', 'ขนาด', 12, 34, 1)}`,
+        head: () => tx('sub', 'ชื่อโรงเรียน', 2) + tx('sem', 'ภาคเรียน', 1) + st('ss', 'ขนาด', 10, 30, 1),
+        logo: () => `<div class="pp-sg">${[['left', 'ซ้าย'], ['center', 'กลาง'], ['none', 'ไม่แสดง']].map(x => `<button type="button" data-l="${x[0]}" aria-pressed="${pv('la') === x[0]}">${x[1]}</button>`).join('')}</div>${st('ls', 'ขนาด', 10, 45, 1)}${pv('la') === 'left' ? st('lx', 'เลื่อนซ้าย–ขวา', 0, 200, 3) : ''}`,
+        note: () => tx('note', 'ข้อความ', 5) + st('ns', 'ขนาด', 8, 24, 1),
+        table: () => st('fs', 'ขนาดตัวอักษร', 9, 26, 1) + ck('num', '“ตาราง 1–5” ใต้ชื่อวัน') + (pMode === 'class' ? '' : ck('room', 'แสดงสถานที่เรียน') + `<p class="pp-h">สีพื้นตามห้อง</p>${hl.map((r, i) => `<div class="tt-hl"><input type="color" data-hl="${i}" value="${pCol(r.k)}" aria-label="สีของ ${PE(getShortName(r.c))}"><span>${PE(getShortName(r.c))}</span><button type="button" class="pp-x" data-hx="${i}" aria-label="เอาสี ${PE(getShortName(r.c))} ออก">✕</button></div>`).join('')}<select id="pHl" aria-label="เพิ่มสีให้ห้อง"><option value="">+ เพิ่มห้อง</option>${classList.filter(c => !hl.some(r => r.c === c.fullName)).map(c => `<option>${PE(c.fullName)}</option>`).join('')}</select>`)
+    };
+    d.innerHTML = `<div class="pp-ph"><div><b>${PZ[z][0]}</b><small>${PZ[z][1]}</small></div><button type="button" class="pp-x" id="ppX" aria-label="ปิด">✕</button></div>${body[z]()}<button type="button" class="pp-lk" id="ppRe">คืนค่าเดิม</button>`;
+    d.hidden = false; placePop(); pG('ttSheet').querySelectorAll('[data-e]').forEach(x => x.classList.toggle('pick', x.dataset.e === z)); const f = d.querySelector('textarea'); if (f) f.focus({ preventScroll: true });
+    const set = (k, v) => { if (v === '' || v === undefined) delete PRT[k]; else PRT[k] = v; }, copy = () => (pv('hl') || []).map(r => ({ ...r })); let tm = 0; const soon = () => { clearTimeout(tm); tm = setTimeout(pSave, 250); };
+    pG('ppX').onclick = closePop;
+    pG('ppRe').onclick = () => { PR_[z].forEach(k => delete PRT[k]); if (z === 'title' && PRT.titles) delete PRT.titles[pKey()]; pSave(); openPop(z); };
+    d.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { const k = b.dataset.s, v = Math.min(+b.dataset.b, Math.max(+b.dataset.a, (+pv(k) || 0) + +b.dataset.d)); PRT[k] = v; d.querySelector(`[data-n=${k}]`).textContent = v; pSave(); }; });
+    d.querySelectorAll('[data-t]').forEach(t => { t.oninput = () => { set(t.dataset.t, t.value.trim() ? t.value : ''); soon(); }; });
+    d.querySelectorAll('[data-k]').forEach(t => { t.onchange = () => { PRT[t.dataset.k] = t.checked; pSave(); }; }); d.querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { PRT.la = b.dataset.l; pSave(); drawBar(); if (PRT.la === 'none') closePop(); else openPop('logo'); }; });
+    d.querySelectorAll('[data-hl]').forEach(x => { x.onchange = () => { const a = copy(); a[+x.dataset.hl].k = x.value; PRT.hl = a; pSave(); }; }); d.querySelectorAll('[data-hx]').forEach(x => { x.onclick = () => { const a = copy(); a.splice(+x.dataset.hx, 1); PRT.hl = a; pSave(); openPop('table'); }; });
+    if (pG('pHl')) pG('pHl').onchange = e => { if (!e.target.value) return; PRT.hl = [...copy(), { c: e.target.value, k: '#fdf58f' }]; pSave(); openPop('table'); };
+    if (pG('pTitle')) { const key = pKey(); pG('pTitle').oninput = e => { const v = e.target.value.trim().replace(/\s*\n\s*/g, ' '); PRT.titles = PRT.titles || {}; if (v && v !== autoTitle(...key.split(/\|(.*)/s))) PRT.titles[key] = v; else delete PRT.titles[key]; soon(); }; }
+}
+function placePop() {
+    const d = pG('ppPop'); if (d.hidden) return; d.style.cssText = ''; if (innerWidth <= 1100) return;   // จอเล็ก: อยู่ใต้กระดาษตาม CSS
+    const z = pG('ttSheet').querySelector(`[data-e=${pOpen}]`), S = pG('ttView').getBoundingClientRect(); if (!z) return; const r = z.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+    let x = pOpen === 'logo' ? r.right + 16 : S.right - w - 14, y = pOpen === 'note' ? r.top - h - 14 : pOpen === 'table' ? r.top + 20 : r.top; d.style.left = Math.max(8, Math.min(x, S.right - w - 8) - S.left) + 'px'; d.style.top = Math.max(8, Math.min(y, S.bottom - h - 8) - S.top) + 'px';
+}
+function closePop() { pOpen = ''; const d = pG('ppPop'); d.hidden = true; pG('ttSheet').querySelectorAll('.pick').forEach(x => x.classList.remove('pick')); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pOpen) closePop(); });
+pG('ttView').addEventListener('pointerdown', e => { if (pOpen && !e.target.closest('#ppPop,[data-e]')) closePop(); });
 
 /* ---------- พิมพ์ / ภาพ ---------- */
 async function doPrint(list, name) {
@@ -128,10 +163,10 @@ async function pngOf(mode, id) {
 }
 const pDown = (b, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
 async function savePng(list) {
-    const btn = document.getElementById(list.length > 1 ? 'pZip' : 'pPng'), was = btn.textContent; btn.disabled = true;
+    const btn = pG('ppImg'), was = btn.textContent; btn.disabled = true;
     try {
         await fontsIn(); if (list.length === 1) { btn.textContent = 'กำลังทำภาพ…'; pDown(await pngOf(...list[0]), pFile(...list[0]) + '.png'); return; }
         await lib('jszip.min.js', 'JSZip'); const z = new JSZip(); let i = 0; for (const x of list) { btn.textContent = `กำลังทำภาพ ${++i}/${list.length}`; z.file((x[0] === 'class' ? 'ตารางเรียน/' : 'ตารางสอน/') + pFile(...x) + '.png', await pngOf(...x)); }
         pDown(await z.generateAsync({ type: 'blob' }), ('ตาราง ' + CUR.name).replace(/[\\/:*?"<>|]/g, '-') + '.zip');
-    } catch (e) { console.error(e); showAlert('ทำภาพไม่สำเร็จ: ' + (e.message || 'เบราว์เซอร์นี้ไม่รองรับ') + '\nใช้ปุ่มพิมพ์ / PDF แทนได้'); } finally { btn.disabled = false; btn.textContent = was; }
+    } catch (e) { console.error(e); showAlert('ทำภาพไม่สำเร็จ: ' + (e.message || 'เบราว์เซอร์นี้ไม่รองรับ') + '\nใช้ปุ่มพิมพ์ / PDF แทนได้'); } finally { btn.disabled = false; btn.textContent = was; drawBar(); }
 }

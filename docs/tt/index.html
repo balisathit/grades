@@ -265,15 +265,22 @@ dialog.tt-d { border: 0; border-radius: 12px; padding: 22px; width: min(640px, c
 .timetable .schedule-block { padding: 4px 3px 4px 4px; } .timetable .merge-badge { right: 4px; } .timetable .block-code { white-space: nowrap; overflow: hidden; }
 body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .schedule-block { cursor: default; }
 /* หน้าพิมพ์ */
-.tt-pw { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 18px; align-items: start; }
-.tt-set { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); font-size: 14px; } .tt-set h3 { font-size: 15px; margin: 16px 0 6px; } .tt-set h3:first-child { margin-top: 0; }
-.tt-set label { display: block; margin: 8px 0 0; font-weight: 600; } .tt-set input:not([type=checkbox]):not([type=color]), .tt-set select, .tt-set textarea { width: 100%; margin-top: 3px; box-sizing: border-box; } .tt-set textarea { min-height: 92px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; resize: vertical; }
-.tt-set .ck { display: flex; gap: 8px; align-items: center; font-weight: 400; } .tt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-.tt-pa { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-.tt-view { background: #94a3b8; border-radius: 8px; padding: 16px; } .tt-sheet { position: relative; margin: auto; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,.25); overflow: hidden; } .tt-sheet > .pg { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
-.tt-hl { display: flex; align-items: center; gap: 6px; margin-top: 5px; } .tt-hl span { flex: 1; } .tt-hl input[type=color] { width: 32px; height: 26px; padding: 1px; }
+.pp { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 16px; }
+.pp-l { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; min-height: 0; } .pp-l input[type=search] { margin: 10px 0 6px; width: 100%; }
+.pp-sg { display: flex; background: #e6edf6; border-radius: 10px; padding: 3px; } .pp-sg button { flex: 1; border: 0; background: none; border-radius: 8px; padding: 7px 10px; font-weight: 600; font-size: 14px; cursor: pointer; color: #14233a; } .pp-sg [aria-pressed=true] { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.pp-all { display: flex; gap: 10px; align-items: center; padding: 7px 10px; font-weight: 600; color: var(--primary); font-size: 14px; cursor: pointer; } .pp-l input[type=checkbox], .pp-pop input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--primary); flex: none; margin: 0; }
+#ppList { overflow: auto; flex: 1; min-height: 0; } .pp-it { display: flex; align-items: center; border-radius: 8px; padding-left: 10px; } .pp-it button { flex: 1; text-align: left; border: 0; background: none; padding: 8px 10px; font-size: 14.5px; cursor: pointer; color: inherit; } .pp-it:hover { background: #f1f5fa; } .pp-it.on { background: #dce8f7; font-weight: 600; } .pp-it.on button { font-weight: 600; }
+.pp-r { display: grid; grid-template-rows: minmax(0,1fr) auto; gap: 12px; min-height: 0; } .pp-v { background: #dfe6ef; border-radius: 14px; display: grid; place-items: center; position: relative; min-height: 0; overflow: hidden; }
+.tt-sheet { position: relative; background: #fff; box-shadow: 0 6px 24px rgba(15,23,42,.2); overflow: hidden; } .tt-sheet > .pg { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [data-e]:hover, .tt-sheet [data-e].pick { outline: 2.5px dashed #5b8fd0; outline-offset: 2px; } .tt-sheet [data-e]:focus-visible { outline: 3px solid #e3a72f; }
+.pp-b { display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; } #ppTip { font-size: 14px; color: #54617a; } .pp-b .tt-b { padding: 10px 18px; border-radius: 10px; } .pp-b .p { font-size: 15px; padding: 11px 24px; }
+.pp-lk { border: 0; background: none; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; padding: 6px 4px; text-decoration: underline; }
+.pp-pop { position: absolute; width: 320px; background: #fff; border-radius: 12px; box-shadow: 0 12px 34px rgba(15,23,42,.32); padding: 14px 16px; font-size: 14px; z-index: 30; max-height: calc(100% - 16px); overflow: auto; } .pp-ph { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; } .pp-ph small { display: block; color: #54617a; } .pp-x { border: 0; background: none; font-size: 15px; cursor: pointer; padding: 4px 8px; color: #54617a; align-self: start; }
+.pp-pop label { display: block; font-weight: 600; margin: 8px 0; } .pp-pop .ck { display: flex; gap: 8px; align-items: center; font-weight: 400; } .pp-pop textarea { width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid #b6c3d4; border-radius: 8px; font-size: 14px; line-height: 1.5; resize: vertical; box-sizing: border-box; } .pp-pop select { width: 100%; margin-top: 6px; }
+.pp-st { display: flex; align-items: center; gap: 8px; margin: 10px 0; } .pp-st span { flex: 1; font-weight: 600; } .pp-st b { min-width: 30px; text-align: center; } .pp-st .tt-b { padding: 3px 13px; font-size: 17px; } .pp-h { font-weight: 600; margin: 12px 0 2px; }
+.tt-hl { display: flex; align-items: center; gap: 8px; margin-top: 5px; } .tt-hl span { flex: 1; } .tt-hl input { width: 34px; height: 26px; padding: 1px; }
 #ttPrint { display: none; }
-@media (max-width: 1100px) { .grid-container { flex-direction: column; } .header-controls { grid-template-columns: 1fr; gap: 10px; } .tt-pw { grid-template-columns: 1fr; } body.ro #grids .table-wrapper:last-child { order: -1; } .container { padding: 12px; } .table-wrapper { padding: 12px; width: 100%; box-sizing: border-box; } .tt-tabs { margin-left: 0; } }
+@media (max-width: 1100px) { .grid-container { flex-direction: column; } .header-controls { grid-template-columns: 1fr; gap: 10px; } .pp { grid-template-columns: 1fr; } #ppList { max-height: 190px; } .pp-v { padding: 14px 0; } .pp-pop { position: static; width: auto; margin: 14px 14px 0; justify-self: stretch; max-height: none; } .pp-b > span[style] { display: none; } body.ro #grids .table-wrapper:last-child { order: -1; } .container { padding: 12px; } .table-wrapper { padding: 12px; width: 100%; box-sizing: border-box; } .tt-tabs { margin-left: 0; } }
 @media (max-width: 600px) { .tt-head { padding: 9px 12px; } .tt-bar { padding: 8px 12px; } .tt-me { margin-left: 0; } .header-controls select { width: 100%; } .tt-bar select { max-width: 100%; } }
 @media print { body { background: #fff; } body > *:not(#ttPrint) { display: none !important; } #ttPrint { display: block; } }
 </style>
@@ -357,13 +364,21 @@ body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .sch
         </div>
 
         <div id="view-export" class="hidden">
-          <div class="tt-pw">
-            <div class="tt-set" id="ttSet"></div>
-            <div><div class="tt-pa" id="ttPa"></div><div class="tt-view" id="ttView"><div class="tt-sheet" id="ttSheet"></div></div></div>
+          <div class="pp" id="ppWrap">
+            <div class="pp-l">
+              <div class="pp-sg" role="group" aria-label="ชนิดตาราง"><button type="button" data-pm="class">ห้องเรียน</button><button type="button" data-pm="teacher">ครู</button></div>
+              <input type="search" id="ppQ" placeholder="ค้นหา" aria-label="ค้นหาห้องหรือครู">
+              <label class="pp-all"><input type="checkbox" id="ppAll"><span id="ppAllT"></span></label>
+              <div id="ppList"></div>
+            </div>
+            <div class="pp-r">
+              <div class="pp-v" id="ttView"><div class="tt-sheet" id="ttSheet"></div><div class="pp-pop" id="ppPop" role="dialog" aria-label="แก้หน้าพิมพ์" hidden></div></div>
+              <div class="pp-b"><span id="ppTip"></span><button type="button" class="pp-lk" id="ppLogo" hidden>แสดงตราโรงเรียน</button><span style="flex:1"></span><button type="button" class="pp-lk" id="ppClr" hidden>ล้างที่เลือก</button><button type="button" class="tt-b" id="ppImg"></button><button type="button" class="tt-b p" id="ppGo"></button></div>
+            </div>
           </div>
         </div>
 
-        <div id="view-manage" class="hidden">
+<div id="view-manage" class="hidden">
             <div class="panel" style="background: #eef2ff; border: 1px solid #c7d2fe;">
                 <h2 style="border-left-color: var(--primary);">นำเข้าและส่งออกข้อมูล (Excel)</h2>
                 <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
