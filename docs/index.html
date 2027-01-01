@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<script>if(location.hash==="#tt")location.replace("tt/")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ระบบผลการเรียน — โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
 <meta name="theme-color" content="#1f4e8c">
@@ -36,7 +37,7 @@ header{background:linear-gradient(135deg,#2a62ab,#163866);color:#fff;border-bott
 .hd,.pr{max-width:1180px;margin-inline:auto}.tabs,main{max-width:calc(1180px + 8vw);margin-inline:auto}.hd{display:flex;gap:12px;align-items:center}
 .hd img{width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid var(--gold);flex:none}.hd h1{font-size:23px}.hd p{font-size:14px;font-weight:600}
 .pr{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}.pill{font-size:13.5px;font-weight:600;border:2px solid var(--ink);border-radius:99px;padding:2px 12px;background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink);min-height:32px}
-.pill.g{background:var(--gold);margin-left:auto;flex:none;align-self:flex-start}
+.pill[href]{text-decoration:none;display:inline-flex;align-items:center;flex:none}.pill.g{background:var(--gold);margin-left:auto;flex:none;align-self:flex-start}
 .demo{background:var(--goldt);border-bottom:2px solid var(--ink);padding:8px max(4vw,16px);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;font-weight:600}
 .seg{display:inline-flex;gap:3px;padding:3px;border:2px solid var(--ink);border-radius:14px;background:#fff}.seg button{border:0;background:none;border-radius:10px;padding:5px 12px;font-weight:600;min-height:34px}.seg .on{background:var(--p);color:#fff}
 .tabs{padding:16px max(4vw,16px) 0;display:flex;gap:8px;flex-wrap:wrap}.tabs button{font-weight:600;border:var(--bw) solid var(--ink);background:#fff;border-radius:99px;padding:7px 20px;box-shadow:0 3px 0 var(--ink)}.tabs .on{background:var(--p);color:#fff}
@@ -48,7 +49,7 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.1;stro
 @media(max-width:800px){.tabs{display:none}.bnav{display:grid}main{padding-bottom:120px}header{padding-block:9px 10px}.hd{gap:10px}.hd img{width:42px;height:42px}.hd h1{font-size:18px}.hd p{font-size:12.5px;line-height:1.35}.pr{margin-top:7px}.pr .pill{font-size:12.5px;padding:1px 11px;min-height:30px}}
 </style>
 <div class="demo" id="test" hidden></div>
-<header><div class="hd"><img src="logo.png" alt="ตราโรงเรียน"><div class="tl"><h1>ระบบผลการเรียน</h1><p>โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</p></div><nav class="tabs" id="tabs" aria-label="เมนูหลัก"></nav><button class="pill" id="me" hidden></button><button class="pill g" id="fs" aria-label="ขนาดตัวหนังสือ">ก ก+</button></div></header>
+<header><div class="hd"><img src="logo.png" alt="ตราโรงเรียน"><div class="tl"><h1>ระบบผลการเรียน</h1><p>โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</p></div><a class="pill" id="ttLink" href="tt/" hidden>ตารางสอน</a><nav class="tabs" id="tabs" aria-label="เมนูหลัก"></nav><button class="pill" id="me" hidden></button><button class="pill g" id="fs" aria-label="ขนาดตัวหนังสือ">ก ก+</button></div></header>
 <style>
 .card{background:#fff;border:var(--bw) solid var(--ink);border-radius:var(--r);padding:16px;margin-bottom:16px;box-shadow:var(--sh)}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -135,7 +136,8 @@ button.hzc:hover{outline:2.5px solid var(--p);outline-offset:1px}.hzk:hover,.hzv
 <dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
 <script>{
 const API = 'https://script.google.com/macros/s/AKfycbxgEplN9zLRlokbp8sJPrrAgh5t3zQUpO--EvYXBmR4oICNW-7YE6GHtlO1_H9huOMW/exec';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
-const NFC = '/nfc-attendance/', VER = '2570-01-01c';
+const NFC = '/nfc-attendance/', VER = '2570-01-01d', TT_ON = false;   // TT_ON: เปิดลิงก์ไประบบตารางสอน เมื่อใส่ลิงก์เซิร์ฟเวอร์ใน tt/sync.js แล้ว
+if (TT_ON) document.getElementById('ttLink').hidden = false;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LS = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };

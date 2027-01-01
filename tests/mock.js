@@ -17,9 +17,9 @@
   G.makeGas = (sheets, nfc, old = {}) => {
     const ocr = x => x, props = {}, trig = [], tb = f => { const t = { getHandlerFunction: () => f }; const b = new Proxy({}, { get: (_, k) => () => k === 'create' ? (trig.push(t), t) : b }); return b; };
     const S = {}, cache = {}, files = {}; Object.keys(sheets).forEach(n => { S[n] = new Sheet(n, sheets[n].map(r => r.slice())); }); let fid = 0, uid = 0;
-    const F = (name, par) => { const id = 'f' + ++fid, f = { id, name, trash: false, getId: () => id, getName: () => f.name, setName(n) { f.name = n; return f; }, setTrashed(v) { f.trash = v; return f; }, getParents: () => { let k = par ? 1 : 0; return { hasNext: () => k > 0, next: () => { k--; return { getId: () => par }; } }; } }; return files[id] = f; };
+    const F = (name, par) => { const id = 'f' + ++fid, f = { id, name, par, trash: false, getId: () => id, getName: () => f.name, getBlob: () => ({ getDataAsString: () => f.body }), setContent(v) { f.body = v; return f; }, getLastUpdated: () => new Date(f.mod || 1), setName(n) { f.name = n; return f; }, setTrashed(v) { f.trash = v; return f; }, getParents: () => { let k = par ? 1 : 0; return { hasNext: () => k > 0, next: () => { k--; return { getId: () => par }; } }; } }; return files[id] = f; };
     const text = s => ({ setMimeType: () => s });
-    return { S, cache, files, props, trig, old, env: {
+    return { S, cache, files, props, trig, old, folder: (id, o) => Object.keys(o).forEach(n => { F(n, id).body = o[n]; }), env: {
       PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
       ScriptApp: { getProjectTriggers: () => trig.slice(), deleteTrigger: t => trig.splice(trig.indexOf(t), 1), newTrigger: f => ({ timeBased: () => tb(f) }) },
       SpreadsheetApp: { openById: id => id === G.OLD_ID ? { getSheetByName: n => old[n] ? { getDataRange: () => ({ getValues: () => old[n].map(r => r.slice()) }) } : null } : { getSheetByName: n => S[n] || null, insertSheet: n => S[n] = new Sheet(n, []) }, flush() {} },
@@ -27,9 +27,10 @@
       CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) }, LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
       Utilities: { formatDate: fmt, computeDigest: (a, s) => s, DigestAlgorithm: {}, Charset: {}, getUuid: () => 'u' + ++uid, base64Encode: s => 'h' + s, base64Decode: s => s, newBlob: (d, t, n) => ({ d, getName: () => n }) },
       UrlFetchApp: { fetch: (u, o) => ({ getContentText: () => JSON.stringify(nfc(JSON.parse(o.payload))) }) },
-      DriveApp: { getFolderById: id => ({ getName: () => 'x', createFile: (b, body) => { const f = F(typeof b === 'string' ? b : b.getName(), id); f.body = body; return f; } }), getFileById: id => { if (id === G.OLD_ID) return { getLastUpdated: () => new Date(old.mod || 1) }; if (!files[id]) throw new Error('ไม่พบไฟล์'); return files[id]; } },
+      DriveApp: { getFolderById: id => ({ getName: () => 'x', getFiles: () => { const a = Object.values(files).filter(f => f.par === id && !f.trash); return { hasNext: () => a.length > 0, next: () => a.shift() }; }, createFile: (b, body) => { const f = F(typeof b === 'string' ? b : b.getName(), id); f.body = body; return f; } }), getFileById: id => { if (id === G.OLD_ID) return { getLastUpdated: () => new Date(old.mod || 1) }; if (!files[id]) throw new Error('ไม่พบไฟล์'); return files[id]; } },
       Drive: { Files: { create: (m, b) => { const f = F(m.name, ''); f.src = b.d; return { id: f.id }; } } }, DocumentApp: { openById: id => ({ getBody: () => ({ getText: () => ocr(files[id].src) }) }), create: () => F('x') }
     } };
   };
+  G.loadTT = (src, env) => { const k = Object.keys(env); return new Function(...k, src + '\n;return {doPost,setup,keep_,clean_,rows_,pruneBackups};')(...k.map(x => env[x])); };
   G.loadGas = (src, env) => { const k = Object.keys(env); return new Function(...k, src + '\n;return {doPost,diff_,rows_,setup,mirrorTick,goLive};')(...k.map(x => env[x])); };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

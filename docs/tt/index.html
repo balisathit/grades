@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบตารางสอน — โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</title>
+<meta name="theme-color" content="#1f4e8c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.png?v=2">
+<style>
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(../fonts/mitr-thai-500-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Mitr;font-weight:500;font-display:swap;src:url(../fonts/mitr-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-thai-400-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-thai-600-normal.woff2) format("woff2");unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Plex;font-weight:600;font-display:swap;src:url(../fonts/ibm-plex-sans-thai-looped-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root {
+    --primary: #1f4e8c;
+    --primary-hover: #173a69;
+    --bg: #f5f7fa;
+    --border: #cbd5e1;
+    --cell-height: 72px;
+    --navbar-bg: #173a69;
+}
+
+body { font-family: Plex, system-ui, sans-serif; background: var(--bg); margin: 0; padding: 0; color: #334155; }
+h2, h3, h4 { color: #1e293b; margin-top: 0; }
+h2 { font-size: 18px; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+.container { padding: 20px; }
+.hidden { display: none !important; }
+
+select, input { padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 14px; font-family: Plex, system-ui, sans-serif; outline: none; transition: 0.2s; box-sizing: border-box; }
+select:focus, input:focus { border-color: var(--primary); }
+
+.btn-primary { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; font-family: Plex, system-ui, sans-serif; transition: 0.2s; font-size: 14px; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-success { background: #10b981; } .btn-success:hover { background: #059669; }
+.btn-danger { background: #ef4444; } .btn-danger:hover { background: #dc2626; }
+.btn-warning { background: #f59e0b; color: white; } .btn-warning:hover { background: #d97706; }
+
+.panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; }
+.list-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 15px; }
+.list-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+.list-item[draggable="true"] { cursor: default; }
+.list-item.drag-over { border: 2px dashed var(--primary); background: #eff6ff; }
+.list-item.dragging { opacity: 0.35; }
+.drag-handle { cursor: grab; color: #cbd5e1; font-size: 20px; padding: 0 8px 0 0; user-select: none; flex-shrink: 0; line-height: 1; transition: color 0.15s; }
+.drag-handle:hover { color: #64748b; }
+.drag-handle:active { cursor: grabbing; }
+.list-item-info { flex: 1; min-width: 120px; }
+.list-item-title { font-weight: bold; color: #0f172a; margin-bottom: 2px; }
+.list-item-sub { font-size: 12px; color: #64748b; }
+.list-actions { display: flex; gap: 5px; }
+.list-actions button { padding: 4px 8px; font-size: 12px; }
+
+.manage-layout { display: grid; grid-template-columns: 0.66fr 1fr 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 1200px) { .manage-layout { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 768px) { .manage-layout { grid-template-columns: 1fr; } }
+
+.header-controls { display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); align-items: center; }
+.header-controls-left { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+
+.grid-container { display: flex; gap: 20px; flex-wrap: wrap; }
+.table-wrapper { flex: 1; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-x: auto; min-width: 0; }
+
+.project-loading-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+.project-loading-overlay.active { opacity: 1; pointer-events: all; }
+.project-loading-card { background: white; border-radius: 14px; padding: 32px 40px; display: flex; flex-direction: column; align-items: center; gap: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+.project-loading-spinner { width: 44px; height: 44px; border: 4px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: projectSpin 0.75s linear infinite; }
+@keyframes projectSpin { to { transform: rotate(360deg); } }
+.project-loading-label { font-size: 13px; color: #64748b; font-family: Plex, system-ui, sans-serif; }
+.project-loading-name { font-size: 17px; font-weight: 700; color: #1e293b; font-family: Plex, system-ui, sans-serif; max-width: 240px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timetable { display: grid; grid-template-columns: 66px repeat(3, minmax(74px, 1fr)) 40px repeat(4, minmax(74px, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); position: relative; user-select: none; min-width: 624px; }
+.cell { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-height: var(--cell-height); box-sizing: border-box; position: relative; }
+.cell-header { background: #f1f5f9; font-weight: bold; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; color: #0f172a; }
+.cell-header small { font-weight: normal; color: #64748b; font-size: 12px; margin-top: 2px; }
+.cell-time { background: #f8fafc; font-weight: bold; text-align: center; display: flex; align-items: center; justify-content: center; color: #334155; font-size: 14px; }
+.drop-zone { background: white; transition: background 0.15s; }
+.drop-zone.drag-over { background: #dcfce7; }
+.break-col { background: #f1f5f9 !important; display: flex; align-items: center; justify-content: center; }
+.break-col.cell-header { flex-direction: column; }
+.break-col .break-text { color: #94a3b8; font-size: 11px; font-weight: bold; writing-mode: vertical-rl; transform: rotate(180deg); }
+
+/* Schedule Block */
+.schedule-block {
+    position: absolute; top: 3px; bottom: 3px; left: 2px;
+    background: #eff6ff;
+    border: 1px dashed rgba(31,78,140,0.55);
+    border-left: 4px solid var(--primary);
+    border-radius: 6px; padding: 4px 20px 4px 6px; font-size: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: grab; overflow: hidden;
+    z-index: 10; transition: box-shadow 0.2s, opacity 0.2s; box-sizing: border-box;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+}
+.schedule-block:hover { box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
+.schedule-block:active { cursor: grabbing; opacity: 0.9; z-index: 100; }
+.schedule-block.highlight-related { background: #fef08a; border-left-color: #eab308; box-shadow: 0 0 10px rgba(234,179,8,0.4); z-index: 20; }
+.schedule-block.conflict { background: #fef2f2; border-left-color: #ef4444; border: 1px solid #fca5a5; border-left-width: 4px; }
+.conflict-text { color: #ef4444; font-weight: bold; font-size: 10px; display: block; text-align: center; width: 100%; background: #fee2e2; padding: 1px 4px; border-radius: 4px; margin-top: 2px; }
+.conflict-label { color: #b91c1c; font-size: 10px; font-weight: bold; display: block; text-align: center; width: 100%; margin-top: 2px; }
+.conflict-detail { color: #dc2626; font-size: 10px; display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; text-align: center; font-weight: bold; }
+/* Drop warning — can drop but will cause conflict */
+.drop-zone.drag-warning { background: rgba(239,68,68,0.13) !important; }
+body.dragging-active .timetable .drop-zone.drag-warning { background: rgba(239,68,68,0.13) !important; }
+/* Activity block */
+.schedule-block.is-activity { background: #faf5ff; border: 1px dashed rgba(168,85,247,0.6); border-left: 4px solid #a855f7; cursor: default; z-index: 8; }
+.schedule-block.is-activity .block-title { color: #6b21a8; }
+.schedule-block.is-activity .block-detail { color: #7e22ce; }
+
+/* Merged block — same color as regular block */
+.schedule-block.is-merged { cursor: pointer; }
+.merge-badge {
+    position: absolute; bottom: 4px; right: 22px;
+    background: var(--primary); color: white; font-size: 10px;
+    padding: 1px 5px; border-radius: 10px; font-weight: bold;
+    pointer-events: none;
+}
+
+/* Combined (รวมห้อง) block */
+.schedule-block.is-grouped {
+    background: #f0fdf4;
+    border: 1px dashed rgba(16,185,129,0.6);
+    border-left: 4px solid #10b981;
+}
+.schedule-block.is-grouped .block-title { color: #065f46; }
+.schedule-block.is-grouped .block-detail { color: #047857; }
+
+/* Split animation */
+@keyframes splitAnim {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.06); background: #bfdbfe; box-shadow: 0 0 16px rgba(31,78,140,0.6); }
+}
+.schedule-block.splitting { animation: splitAnim 0.3s ease; }
+
+/* Swap candidate highlight */
+.schedule-block.swap-candidate {
+    background: #fef3c7 !important;
+    border-left-color: #f59e0b !important;
+    box-shadow: 0 0 14px rgba(245,158,11,0.55) !important;
+    transform: scale(1.04);
+    z-index: 15;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+/* Merge Ghost Preview */
+.merge-ghost {
+    position: absolute; top: 3px; bottom: 3px; left: 2px;
+    background: rgba(31, 78, 140, 0.12);
+    border: 2px dashed #1f4e8c; border-radius: 6px;
+    pointer-events: none; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: #1d4ed8; font-weight: bold;
+    box-sizing: border-box;
+}
+.drop-zone.will-merge { background: #eff6ff !important; }
+
+/* Return to pool button */
+.btn-return-pool {
+    position: absolute; top: 3px; right: 3px;
+    background: #94a3b8; color: white; border: none;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 10px; cursor: pointer; display: none;
+    align-items: center; justify-content: center; line-height: 1; z-index: 20;
+}
+.schedule-block:hover .btn-return-pool { display: flex; }
+.btn-return-pool:hover { background: #334155; }
+
+.block-title { font-weight: bold; margin-bottom: 1px; line-height: 1.2; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; width: 100%; }
+.block-code { font-size: 11px; color: #64748b; margin-bottom: 1px; text-align: center; width: 100%; }
+.block-detail { color: #475569; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; width: 100%; }
+.block-room { color: #64748b; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; width: 100%; }
+
+/* Timetable Summary Strip */
+.timetable-summary { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 2px 4px; align-items: center; min-height: 30px; }
+.summary-pill { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 7px; font-size: 11px; color: #334155; font-weight: normal; white-space: nowrap; }
+.summary-pill.complete { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.summary-pill.partial  { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+.summary-total { font-size: 11px; font-weight: normal; color: #1e293b; margin-left: auto; padding-left: 10px; border-left: 1px solid #e2e8f0; white-space: nowrap; }
+
+/* Home Bottom Layout */
+.home-bottom-layout { display: flex; gap: 20px; align-items: stretch; margin-top: 20px; }
+.home-bottom-layout > div { flex: 1; margin-top: 0 !important; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; }
+@media (max-width: 1024px) { .home-bottom-layout { flex-direction: column; } .home-bottom-layout > div { width: 100%; } }
+
+/* Unassigned Pool */
+.unassigned-container { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #f59e0b; }
+.pool-grid {
+    display: flex; flex-wrap: wrap; gap: 10px; min-height: 80px; flex: 1;
+    border: 2px dashed #cbd5e1; border-radius: 6px; padding: 15px;
+    background: #f8fafc; margin-top: 10px; align-content: flex-start;
+}
+.pool-grid.drag-over { background: #dcfce7; border-color: #10b981; }
+.pool-grid.no-drop { background: #fef2f2 !important; border-color: #ef4444 !important; }
+.drop-zone.no-drop { background: #fef2f2 !important; }
+
+/* Drop Validation — green tint when dragging */
+body.dragging-active .timetable .drop-zone:not(.no-drop):not(.drag-over):not(.will-merge):not(.drag-warning) { background: rgba(16,185,129,0.06) !important; }
+body.dragging-active .timetable .drop-zone.drag-over:not(.no-drop) { background: #dcfce7 !important; }
+body.dragging-active .timetable .drop-zone.no-drop { background: #fef2f2 !important; }
+body.dragging-active #unassignedPool:not(.no-drop) { background: rgba(16,185,129,0.06) !important; border-color: #10b981 !important; }
+
+.pool-grid .schedule-block {
+    position: relative; top: auto; bottom: auto; left: auto;
+    width: 150px; height: 66px;
+    display: inline-flex; flex-direction: column; justify-content: center;
+    padding: 6px 10px; cursor: grab;
+    border: 1px dashed var(--primary);
+}
+.pool-grid .schedule-block:hover { border-style: solid; box-shadow: 0 4px 8px rgba(31,78,140,0.2); }
+
+/* Teacher Assignment Table */
+.assignment-table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 450px; }
+.assignment-table th, .assignment-table td { border: 1px solid var(--border); padding: 10px; text-align: left; font-size: 15px; }
+.assignment-table th { background: #f1f5f9; color: #0f172a; }
+
+/* Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s ease-in-out; }
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+.modal-content { background: white; padding: 25px; border-radius: 10px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transform: translateY(-20px); transition: transform 0.2s ease-in-out; }
+.modal-overlay.active .modal-content { transform: translateY(0); }
+.modal-header { font-size: 18px; font-weight: bold; margin-bottom: 20px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+.modal-body { margin-bottom: 25px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+.btn-danger { background: #ef4444; } .btn-danger:hover { background: #dc2626; }
+.btn-undo-redo { background: #475569; color: white; border: none; padding: 6px 11px; border-radius: 6px; cursor: pointer; font-size: 16px; transition: 0.2s; line-height: 1; }
+.btn-undo-redo:hover:not(:disabled) { background: #334155; }
+.btn-undo-redo:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Dialog (Alert / Confirm / Prompt) */
+.dialog-content { text-align: center; padding: 32px 28px 24px; max-width: 400px; }
+.dialog-icon { font-size: 44px; line-height: 1; margin-bottom: 12px; }
+.dialog-title { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+.dialog-msg { font-size: 14px; color: #64748b; line-height: 1.7; margin-bottom: 22px; white-space: pre-wrap; }
+.dialog-footer { display: flex; justify-content: center; gap: 10px; }
+.dialog-footer button { min-width: 96px; }
+.prompt-input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 15px; font-family: Plex, system-ui, sans-serif; box-sizing: border-box; margin-bottom: 20px; transition: border-color 0.2s; }
+.prompt-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(31,78,140,0.15); }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: #475569; font-size: 14px; }
+.form-group input, .form-group select { width: 100%; padding: 10px; }
+
+/* ---------- ส่วนที่เพิ่มในเว็บงานวิชาการ (ขึ้นต้น tt- กันชนกับของเดิม) ---------- */
+[hidden] { display: none !important; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid #e3a72f; outline-offset: 1px; }
+.tt-head { background: linear-gradient(135deg,#2a62ab,#163866); color: #fff; padding: 10px 20px; display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
+.tt-head img { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 2px solid #e3a72f; }
+.tt-head h1 { font: 500 20px/1.2 Mitr, Plex, sans-serif; margin: 0; color: #fff; } .tt-head p { margin: 0; font-size: 13px; }
+.tt-sys { display: flex; gap: 3px; background: rgba(255,255,255,.14); border-radius: 99px; padding: 3px; }
+.tt-sys a, .tt-sys b { padding: 5px 16px; border-radius: 99px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; } .tt-sys b { background: #fff; color: #173a69; }
+.tt-me { margin-left: auto; font-size: 13.5px; font-weight: 600; }
+.tt-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 200; }
+.tt-bar select { max-width: 290px; font-weight: 600; }
+.tt-tabs { display: flex; gap: 4px; margin-left: auto; } .tt-tabs button { border: 0; background: none; padding: 8px 16px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 14px; color: #334155; } .tt-tabs .active { background: var(--primary); color: #fff; }
+.tt-st { font-size: 13px; font-weight: 600; color: #54617a; border: 0; background: none; padding: 4px 6px; } .tt-st.bad { color: #b91c1c; background: #fee2e2; border-radius: 8px; cursor: pointer; } .tt-st.okk { color: #166534; }
+.tt-b { border: 1px solid #94a3b8; background: #fff; border-radius: 8px; padding: 7px 13px; font-weight: 600; font-size: 14px; cursor: pointer; color: #14233a; } .tt-b:hover { background: #eef4fb; } .tt-b.p { background: var(--primary); color: #fff; border-color: var(--primary); } .tt-b.r { color: #b91c1c; } .tt-b:disabled { opacity: .5; cursor: default; }
+.tt-note { background: #fff4dc; border: 1px solid #e3a72f; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; }
+.tt-gate { max-width: 520px; margin: 60px auto; background: #fff; border-radius: 12px; padding: 30px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,.08); } .tt-gate a { display: inline-block; text-decoration: none; margin-top: 10px; }
+dialog.tt-d { border: 0; border-radius: 12px; padding: 22px; width: min(640px, calc(100vw - 24px)); max-height: 86vh; overflow: auto; color: #14233a; box-shadow: 0 12px 40px rgba(0,0,0,.3); } dialog.tt-d::backdrop { background: rgba(15,23,42,.55); }
+.tt-d h2 { border: 0; padding: 0; margin: 0 0 4px; font-size: 20px; } .tt-d h3 { margin: 18px 0 6px; font-size: 15px; } .tt-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tt-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid #e2e8f0; padding: 7px 0; font-size: 14px; }
+.timetable .schedule-block { padding: 4px 3px 4px 4px; } .timetable .merge-badge { right: 4px; } .timetable .block-code { white-space: nowrap; overflow: hidden; }
+body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .schedule-block { cursor: default; }
+/* หน้าพิมพ์ */
+.tt-pw { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 18px; align-items: start; }
+.tt-set { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.05); font-size: 14px; } .tt-set h3 { font-size: 15px; margin: 16px 0 6px; } .tt-set h3:first-child { margin-top: 0; }
+.tt-set label { display: block; margin: 8px 0 0; font-weight: 600; } .tt-set input:not([type=checkbox]):not([type=color]), .tt-set select, .tt-set textarea { width: 100%; margin-top: 3px; box-sizing: border-box; } .tt-set textarea { min-height: 92px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; resize: vertical; }
+.tt-set .ck { display: flex; gap: 8px; align-items: center; font-weight: 400; } .tt-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.tt-pa { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.tt-view { background: #94a3b8; border-radius: 8px; padding: 16px; } .tt-sheet { position: relative; margin: auto; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,.25); overflow: hidden; } .tt-sheet > .pg { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+.tt-hl { display: flex; align-items: center; gap: 6px; margin-top: 5px; } .tt-hl span { flex: 1; } .tt-hl input[type=color] { width: 32px; height: 26px; padding: 1px; }
+#ttPrint { display: none; }
+@media (max-width: 1100px) { .grid-container { flex-direction: column; } .header-controls { grid-template-columns: 1fr; gap: 10px; } .tt-pw { grid-template-columns: 1fr; } body.ro #grids .table-wrapper:last-child { order: -1; } .container { padding: 12px; } .table-wrapper { padding: 12px; width: 100%; box-sizing: border-box; } .tt-tabs { margin-left: 0; } }
+@media (max-width: 600px) { .tt-head { padding: 9px 12px; } .tt-bar { padding: 8px 12px; } .tt-me { margin-left: 0; } .header-controls select { width: 100%; } .tt-bar select { max-width: 100%; } }
+@media print { body { background: #fff; } body > *:not(#ttPrint) { display: none !important; } #ttPrint { display: block; } }
+</style>
+</head>
+<body class="ro">
+<header class="tt-head"><img src="../logo.png" alt="ตราโรงเรียน"><div><h1>งานวิชาการ</h1><p>โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</p></div><nav class="tt-sys" aria-label="ระบบ"><a href="../">ผลการเรียน</a><b aria-current="page">ตารางสอน</b></nav><span class="tt-me" id="ttMe"></span></header>
+<div class="tt-bar" id="ttBar" hidden>
+  <select id="ttSel" aria-label="เลือกตาราง"></select>
+  <button class="tt-b ed" id="ttMan">จัดการตาราง</button>
+  <button class="tt-st ed" id="ttSt" type="button" aria-live="polite"></button>
+  <nav class="tt-tabs" aria-label="เมนูตารางสอน"><button id="nav-home" class="active" onclick="switchTab('home')">ตาราง</button><button id="nav-export" onclick="switchTab('export')">พิมพ์ / ส่งออก</button><button id="nav-manage" class="ed" onclick="switchTab('manage')">ข้อมูลครู ห้อง วิชา</button></nav>
+</div>
+<div id="ttGate" class="tt-gate"><p>กำลังเปิดระบบ…</p></div>
+<div class="container" id="ttApp" hidden>
+<div id="ttPub"></div>
+        <div id="view-home">
+            <div class="header-controls">
+                <div>
+                    <label style="font-weight: bold; margin-right: 10px;">ตารางนักเรียน:</label>
+                    <select id="classSelector" onchange="renderAll()"></select>
+                </div>
+                <div >
+                    <label style="font-weight: bold; margin-right: 10px;">ตารางครู (ตรวจสอบการชน):</label>
+                    <select id="teacherSelector" onchange="renderAll()"></select>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button class="btn-primary ed" onclick="openAutoScheduleModal()" style="background:var(--primary); white-space:nowrap;">⚡ จัดตารางอัตโนมัติ</button>
+                    <button id="btnUndo" class="btn-undo-redo ed" onclick="undoAction()" title="ย้อนกลับ (Ctrl+Z)" disabled>↩</button>
+                    <button id="btnRedo" class="btn-undo-redo ed" onclick="redoAction()" title="ทำซ้ำ (Ctrl+Y)" disabled>↪</button>
+                </div>
+            </div>
+
+            <div class="grid-container" id="grids">
+                <div class="table-wrapper">
+                    <h2 id="classTitle">ตารางเรียนนักเรียน</h2>
+                    <div class="timetable" id="classGrid"></div>
+                    <div class="timetable-summary" id="classSummary"></div>
+                </div>
+                <div class="table-wrapper">
+                    <h2 id="teacherTitle">ตารางสอนครู</h2>
+                    <div class="timetable" id="teacherGrid"></div>
+                    <div class="timetable-summary" id="teacherSummary"></div>
+                </div>
+            </div>
+
+            <div class="home-bottom-layout ed">
+                <div class="unassigned-container">
+                    <h3 style="margin: 0; color: #b45309; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <span>รายวิชาที่รอจัด (Drag & Drop)</span>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <small style="font-weight: normal; color: #64748b; font-size: 11px;">* กำหนดครูสอนด้านขวา เพื่อให้วิชาปรากฏที่นี่</small>
+                            <button class="btn-primary" onclick="clearClassSchedule()" style="background:#ef4444; white-space:nowrap; font-size:12px; padding:5px 10px;">↩ ยกเลิกจัดตาราง</button>
+                        </div>
+                    </h3>
+                    <div id="unassignedPool" class="pool-grid drop-zone" data-day="-1" data-period="-1"></div>
+                </div>
+
+                <div class="panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:5px;">
+                        <h2 style="margin:0;">การจัดการครูสอน <span id="assignTeacherTitle" style="color:var(--primary); font-size: 16px;"></span></h2>
+                        <button class="btn-primary" onclick="clearTeacherAssignments()" style="background:#ef4444; white-space:nowrap; font-size:12px; padding:5px 10px;">🗑 ยกเลิกกำหนดครูทั้งหมด</button>
+                    </div>
+                    <div style="overflow-x: auto; flex: 1;">
+                        <table class="assignment-table">
+                            <thead>
+                                <tr>
+                                    <th width="7%">ลำดับ</th>
+                                    <th width="30%">ชื่อวิชา</th>
+                                    <th width="14%">รหัสวิชา</th>
+                                    <th width="10%">ชม./สด</th>
+                                    <th width="14%">รวมห้อง</th>
+                                    <th width="25%">กำหนดครู</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherAssignmentList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-export" class="hidden">
+          <div class="tt-pw">
+            <div class="tt-set" id="ttSet"></div>
+            <div><div class="tt-pa" id="ttPa"></div><div class="tt-view" id="ttView"><div class="tt-sheet" id="ttSheet"></div></div></div>
+          </div>
+        </div>
+
+        <div id="view-manage" class="hidden">
+            <div class="panel" style="background: #eef2ff; border: 1px solid #c7d2fe;">
+                <h2 style="border-left-color: var(--primary);">นำเข้าและส่งออกข้อมูล (Excel)</h2>
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <button class="btn-primary" style="background: var(--primary);" onclick="exportTemplate()">📥 1. ดาวน์โหลด Template Excel</button>
+                    <div style="width: 1px; height: 30px; background: #cbd5e1;"></div>
+                    <input type="file" id="excelUpload" accept=".xlsx, .xls" style="background: white;">
+                    <button class="btn-primary btn-success" onclick="importExcel()">📤 2. อัปโหลดและนำเข้าข้อมูล</button>
+                </div>
+            </div>
+
+            <div class="manage-layout">
+                <div class="panel">
+                    <h2>1. จัดการชั้นเรียนและห้องเรียน</h2>
+                    <div style="display: flex; gap: 8px; flex-direction: column; margin-bottom: 15px;">
+                        <input type="text" id="newClassFullName" placeholder="ชื่อเต็ม เช่น ม.1/1, ชั้นประถมศึกษา วัดXXX ห้อง 1">
+                        <input type="text" id="newClassShortName" placeholder="ชื่อย่อ (ถ้าว่างจะใช้ชื่อเต็ม) เช่น ประถมXXX 1">
+                        <input type="text" id="newClassRoomName" placeholder="ชื่อห้อง/สถานที่ (บรรทัดที่ 4) เช่น ห้องเรียนวัดคอนจัน">
+                        <button class="btn-primary btn-success" onclick="addClass()">+ เพิ่มชั้นเรียน</button>
+                    </div>
+                    <div id="classListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
+                </div>
+
+                <div class="panel">
+                    <h2>2. จัดการรายชื่อครูผู้สอน</h2>
+                    <div style="display: flex; gap: 10px; flex-direction: column; margin-bottom: 15px;">
+                        <input type="text" id="newTeacherName" placeholder="ระบุชื่อ-นามสกุลครู">
+                        <button class="btn-primary btn-success" onclick="addTeacher()">+ เพิ่มรายชื่อครู</button>
+                    </div>
+                    <div id="teacherListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
+                </div>
+
+                <div class="panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                        <h2 style="margin: 0;">3. จัดการรายวิชา</h2>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="font-weight: bold; color: #1e293b; font-size: 14px;">ชั้นเรียน:</label>
+                            <select id="manageSubjectClassSelector" onchange="renderSubjects()" style="min-width: 100px; padding: 6px 10px; background: #f8fafc; border-color: var(--primary);"></select>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 8px;">
+                        <input type="text" id="newSubName" placeholder="ชื่อวิชา" style="flex: 2; min-width: 120px;">
+                        <input type="text" id="newSubShortName" placeholder="ชื่อย่อ (ถ้ามี)" style="flex: 1; min-width: 100px;">
+                        <input type="text" id="newSubCode" placeholder="รหัสวิชา" style="flex: 1; min-width: 80px;">
+                        <select id="newSubHours" style="flex: 1; min-width: 100px;">
+                            <option value="1">1 ชม./สัปดาห์</option>
+                            <option value="2">2 ชม./สัปดาห์</option>
+                            <option value="3">3 ชม./สัปดาห์</option>
+                            <option value="4">4 ชม./สัปดาห์</option>
+                            <option value="5">5 ชม./สัปดาห์</option>
+                        </select>
+                        <button class="btn-primary btn-success" onclick="addSubject()" style="white-space: nowrap;">+ เพิ่ม</button>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn-primary" style="background:var(--primary); font-size:13px;" onclick="copySubjectsFromClass()">📋 คัดลอกวิชาจากห้องอื่น</button>
+                    </div>
+                    <div id="subjectListContainer" class="list-container" style="grid-template-columns: 1fr;"></div>
+                </div>
+
+                <div class="panel">
+                <h2>4. จัดการกิจกรรม <small style="font-weight: normal; color: #64748b; font-size: 13px;">(ปรากฏในตารางทุกห้องอัตโนมัติ)</small></h2>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px solid var(--border); margin-bottom: 15px;">
+                    <div style="display: flex; flex-direction: column; gap: 4px; flex: 2; min-width: 150px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #475569;">ชื่อกิจกรรม</label>
+                        <input type="text" id="newActName" placeholder="เช่น ประชุม, กิจกรรมชุมนุม">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #475569;">ระยะเวลา (คาบ)</label>
+                        <select id="newActDuration">
+                            <option value="1">1 คาบ</option>
+                            <option value="2">2 คาบ</option>
+                            <option value="3">3 คาบ</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #475569;">วัน</label>
+                        <select id="newActDay">
+                            <option value="0">จันทร์</option>
+                            <option value="1">อังคาร</option>
+                            <option value="2">พุธ</option>
+                            <option value="3">พฤหัสบดี</option>
+                            <option value="4">ศุกร์</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <label style="font-size: 13px; font-weight: bold; color: #475569;">เริ่มคาบที่</label>
+                        <select id="newActPeriod">
+                            <option value="1">คาบ 1 (08.40-09.30)</option>
+                            <option value="2">คาบ 2 (09.30-10.20)</option>
+                            <option value="3">คาบ 3 (10.20-11.10)</option>
+                            <option value="5">คาบ 5 (12.30-13.20)</option>
+                            <option value="6">คาบ 6 (13.20-14.10)</option>
+                            <option value="7">คาบ 7 (14.10-15.00)</option>
+                            <option value="8">คาบ 8 (15.00-15.50)</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary btn-success" onclick="addActivity()" style="white-space: nowrap;">+ เพิ่มกิจกรรม</button>
+                </div>
+                <div id="activityListContainer" class="list-container" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));"></div>
+                </div>
+            </div>
+        </div>
+</div>
+    <div id="autoSchedModal" class="modal-overlay">
+        <div class="modal-content" style="max-width:480px;">
+            <div class="modal-header">⚡ จัดตารางอัตโนมัติ</div>
+            <div class="modal-body">
+                <p style="color:#475569; font-size:14px; margin-top:0; margin-bottom:14px;">ระบบจะนำวิชาทั้งหมดที่อยู่ใน <b>"รอจัด"</b> และมีครูกำกับแล้ว เติมลงตารางโดยอัตโนมัติ</p>
+                <div id="autoSchedWarning" style="display:none; background:#fef2f2; border:1px solid #fca5a5; border-radius:6px; padding:10px; color:#dc2626; font-size:13px; margin-bottom:14px;"></div>
+
+                <div style="font-weight:bold; font-size:13px; color:#374151; margin-bottom:10px; letter-spacing:0.03em;">เลือกเงื่อนไขที่ต้องการใช้:</div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+
+                    <!-- เงื่อนไข 1: จำกัดคาบต่อเนื่อง -->
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;">
+                            <input type="checkbox" id="autoSchedUseConsec" checked onchange="toggleConsecInput()" style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
+                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">จำกัดชั่วโมงสอนต่อเนื่อง (ต่อครู)</span>
+                        </label>
+                        <div id="consecInputRow" style="display:flex; align-items:center; gap:10px; margin-top:10px; padding-left:23px;">
+                            <input type="number" id="autoSchedMaxConsec" value="2" min="1" max="8" style="width:68px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:6px; font-size:14px; ">
+                            <span style="color:#64748b; font-size:13px;">คาบสูงสุดติดต่อกัน</span>
+                        </div>
+                    </div>
+
+                    <!-- เงื่อนไข 2: กระจายวัน -->
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="autoSchedSpread" checked style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
+                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">กระจายคาบให้เท่ากันทุกวัน</span>
+                        </label>
+                        <p style="color:#64748b; font-size:12px; margin:6px 0 0 23px;">จัดวันที่มีคาบรวมน้อยกว่าก่อน (ใช้คาบ 8 เป็นตัวเลือกสุดท้าย)</p>
+                    </div>
+
+                    <!-- เงื่อนไข 3: สอนติดกัน 2 คาบ -->
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="autoSchedUseConsecSubject" onchange="toggleConsecSubjectList()" style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
+                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">อนุญาตให้บางวิชาสอนติดกัน 2 คาบ</span>
+                        </label>
+                        <p style="color:#64748b; font-size:12px; margin:6px 0 6px 23px;">วิชาที่เลือกจะพยายามจัดให้ 2 คาบติดกันในวันเดียวกันก่อน</p>
+                        <div id="consecSubjectList" style="display:none; padding-left:23px; max-height:150px; overflow-y:auto; border-top:1px solid #e2e8f0; padding-top:8px;"></div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" style="background:#94a3b8;" onclick="closeAutoScheduleModal()">ยกเลิก</button>
+                <button class="btn-primary" style="background:var(--primary);" onclick="runAutoSchedule()">⚡ เริ่มจัดตาราง</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="customModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">✏️ แก้ไขข้อมูล</div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer">
+                <button class="btn-primary" style="background: #94a3b8;" onclick="closeModal()">ยกเลิก</button>
+                <button class="btn-primary btn-success" id="modalSaveBtn">บันทึกข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dialogModal" class="modal-overlay" style="z-index:1100;">
+        <div class="modal-content dialog-content">
+            <div class="dialog-icon" id="dialogIcon">ℹ️</div>
+            <div class="dialog-title" id="dialogTitle">แจ้งเตือน</div>
+            <div class="dialog-msg" id="dialogMessage"></div>
+            <div class="dialog-footer">
+                <button id="dialogCancelBtn" class="btn-primary" style="background:#94a3b8;">ยกเลิก</button>
+                <button id="dialogOkBtn" class="btn-primary btn-success">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="promptModal" class="modal-overlay" style="z-index:1200;">
+        <div class="modal-content dialog-content">
+            <div class="dialog-icon" id="promptIcon">📁</div>
+            <div class="dialog-title" id="promptTitle">ชื่อตารางใหม่</div>
+            <div class="dialog-msg" id="promptDesc"></div>
+            <input type="text" id="promptInput" class="prompt-input" placeholder="ระบุชื่อ..." />
+            <div class="dialog-footer">
+                <button id="promptCancelBtn" class="btn-primary" style="background:#94a3b8;">ยกเลิก</button>
+                <button id="promptOkBtn" class="btn-primary btn-success">สร้าง</button>
+            </div>
+        </div>
+    </div>
+<div id="projectLoadingOverlay" class="project-loading-overlay"><div class="project-loading-card"><div class="project-loading-spinner"></div><div class="project-loading-label" id="projectLoadingLabel">กำลังเปิดตาราง</div><div class="project-loading-name" id="projectLoadingName"></div></div></div>
+<dialog class="tt-d" id="ttDlg"></dialog>
+<div id="ttPrint"></div>
+<script src="timetable.js"></script>
+<script src="print.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>
