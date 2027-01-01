@@ -253,7 +253,7 @@ button, input, select, textarea { font-family: inherit; }
 .tt-sys a, .tt-sys b { padding: 5px 16px; border-radius: 99px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; } .tt-sys b { background: #fff; color: #173a69; }
 .tt-me { margin-left: auto; font-size: 13.5px; font-weight: 600; }
 .tt-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 200; }
-.tt-bar select { max-width: 290px; font-weight: 600; }
+.tt-bar select { max-width: 340px; font-weight: 600; }
 .tt-tabs { display: flex; gap: 4px; margin-left: auto; } .tt-tabs button { border: 0; background: none; padding: 8px 16px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 14px; color: #334155; } .tt-tabs .active { background: var(--primary); color: #fff; }
 .tt-st { font-size: 13px; font-weight: 600; color: #54617a; border: 0; background: none; padding: 4px 6px; } .tt-st.bad { color: #b91c1c; background: #fee2e2; border-radius: 8px; cursor: pointer; } .tt-st.okk { color: #166534; }
 .tt-b { border: 1px solid #94a3b8; background: #fff; border-radius: 8px; padding: 7px 13px; font-weight: 600; font-size: 14px; cursor: pointer; color: #14233a; } .tt-b:hover { background: #eef4fb; } .tt-b.p { background: var(--primary); color: #fff; border-color: var(--primary); } .tt-b.r { color: #b91c1c; } .tt-b:disabled { opacity: .5; cursor: default; }
@@ -281,8 +281,9 @@ body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .sch
 <body class="ro">
 <header class="tt-head"><img src="../logo.png" alt="ตราโรงเรียน"><div><h1>งานวิชาการ</h1><p>โรงเรียนบาลีสาธิตศึกษา มจร วข.เชียงใหม่</p></div><nav class="tt-sys" aria-label="ระบบ"><a href="../">ผลการเรียน</a><b aria-current="page">ตารางสอน</b></nav><span class="tt-me" id="ttMe"></span></header>
 <div class="tt-bar" id="ttBar" hidden>
-  <select id="ttSel" aria-label="เลือกตาราง"></select>
-  <button class="tt-b ed" id="ttMan">จัดการตาราง</button>
+  <label for="ttSel" style="font-size:14px;font-weight:600">โปรเจกต์</label><select id="ttSel"></select>
+  <button class="tt-b p ed" id="ttNew">+ สร้างโปรเจกต์ใหม่</button>
+  <button class="tt-b ed" id="ttMan">จัดการโปรเจกต์นี้</button>
   <button class="tt-st ed" id="ttSt" type="button" aria-live="polite"></button>
   <nav class="tt-tabs" aria-label="เมนูตารางสอน"><button id="nav-home" class="active" onclick="switchTab('home')">ตาราง</button><button id="nav-export" onclick="switchTab('export')">พิมพ์ / ส่งออก</button><button id="nav-manage" class="ed" onclick="switchTab('manage')">ข้อมูลครู ห้อง วิชา</button></nav>
 </div>
