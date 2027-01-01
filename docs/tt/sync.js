@@ -1,5 +1,5 @@
 // โหลด/บันทึกกับเซิร์ฟเวอร์ (apps-script/Timetable.gs) สิทธิ์ และการจัดการตารางแต่ละเทอม
-const TT_VER = '2570-01-01i';
+const TT_VER = '2570-01-01j';
 const TT_API = 'https://script.google.com/macros/s/AKfycbwfvIASShTBm-ON4K9LbuVMPZmVgSphL5teSqruUiHI-j64IsXrN1nC6iQpSshnyw34-Q/exec';   // ลิงก์ /exec ของ Timetable.gs
 const NFC_LOGIN = 'https://balisathit.github.io/nfc-attendance/?next=grades&p=tt';
 let RO = true, CUR = null, ME = null, LIST = [];
@@ -66,7 +66,7 @@ async function openT(id) {
         const r = await api('load', { id }), d = r.data, first = !CUR, old = { c: $t('classSelector').value, t: $t('teacherSelector').value };
         CUR = r.t; SV.stop = false; SV.err = ''; SV.lost = ''; clearTimeout(SV.t);
         teacherList = d.teacherList; classList = d.classList.map(migrateClassItem); subjectMapping = d.subjectMapping; schedules = d.schedules; activities = d.activities; PRT = d.print && typeof d.print === 'object' ? d.print : {};
-        _undoStack = []; _redoStack = []; _updateUndoRedoBtns(); SV.last = snapNow(); st_(RO ? '' : 'บันทึกแล้ว', 'okk'); LSS('tt_cur', id); $t('ttSel').value = id;
+        apOff(); _undoStack = []; _redoStack = []; _updateUndoRedoBtns(); SV.last = snapNow(); st_(RO ? '' : 'บันทึกแล้ว', 'okk'); LSS('tt_cur', id); $t('ttSel').value = id;
         $t('ttApp').hidden = false; $t('ttGate').hidden = true; syncAllDropdowns(); if (first || !teacherList.includes(old.t)) { const m = mine_(); if (m) { $t('teacherSelector').value = m; pMode = RO ? 'teacher' : pMode; } } pId = ''; pSel.clear();
         $t('ttPub').innerHTML = RO || CUR.st === 'ประกาศใช้' ? '' : '<p class="tt-note">โปรเจกต์นี้เป็นร่าง ครูท่านอื่นยังไม่เห็น ประกาศใช้ได้ที่ “จัดการโปรเจกต์นี้”</p>';
         switchTab(document.querySelector('.tt-tabs .active').id.slice(4));

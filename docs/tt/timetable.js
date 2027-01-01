@@ -266,7 +266,7 @@ function renderTeacherAssignmentPanel() {
             <td>${s.code || '-'}</td>
             <td style="text-align:center;">${s.hours}</td>
             <td><select onchange="setGroupedClass('${s.id}', this.value)" style="width:100%; border-color:${groupBorderColor};">${groupOpts}</select></td>
-            <td><select onchange="assignTeacherToSubject('${s.id}', this.value)" style="width:100%; border-color:${s.teacherId?'#10b981':'#cbd5e1'};">${teacherOpts}</select></td>
+            <td><select onchange="assignTeacherToSubject('${s.id}', this.value)" style="width:100%; border-color:${s.teacherId?'#10b981':'#cbd5e1'};">${teacherOpts}</select>${splitBtn(s)}</td>
         </tr>`;
     });
 }
@@ -444,6 +444,7 @@ function renderAll() {
     setupDragAndDrop();
     renderTimetableSummary(classId, teacherId);
     renderTeacherAssignmentPanel();
+    apMark();
 }
 
 function renderTimetableSummary(classId, teacherId) {
@@ -665,46 +666,6 @@ function highlightRelated(id, isHighlight) {
 // ==========================================
 // Auto-Schedule
 // ==========================================
-function openAutoScheduleModal() {
-    const poolCards = schedules.filter(s => s.day < 0);
-    if (poolCards.length === 0) {
-        return showAlert('ไม่มีวิชาในช่อง "รอจัด"\nกรุณาย้ายวิชาออกจากตารางก่อน หรือเพิ่มวิชาใหม่');
-    }
-    const unassigned = poolCards.filter(s => !s.teacherId);
-    const warningEl = document.getElementById('autoSchedWarning');
-    if (unassigned.length > 0) {
-        warningEl.textContent = `⚠ มี ${unassigned.length} วิชาที่ยังไม่ระบุครู — วิชาเหล่านี้จะถูกข้ามไป`;
-        warningEl.style.display = 'block';
-    } else {
-        warningEl.style.display = 'none';
-    }
-    // Populate subject checkboxes — only subjects with ≥2 pool cards (can be paired)
-    const assignedPool = poolCards.filter(c => c.teacherId);
-    const countByKey = {};
-    assignedPool.forEach(c => {
-        const key = `${c.subject}|||${c.classId}`;
-        countByKey[key] = (countByKey[key] || 0) + 1;
-    });
-    const uniqueKeys = Object.keys(countByKey).filter(k => countByKey[k] >= 2);
-    const listEl = document.getElementById('consecSubjectList');
-    listEl.innerHTML = uniqueKeys.length > 0
-        ? uniqueKeys.map(key => {
-            const [subj, cls] = key.split('|||');
-            return `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:3px 0;font-size:13px;">
-                <input type="checkbox" class="consec-subject-check" value="${key}" style="accent-color:var(--primary);">
-                <span>${subj} <span style="color:#94a3b8;">(${cls})</span></span>
-            </label>`;
-          }).join('')
-        : `<span style="color:#94a3b8;font-size:12px;">ไม่มีวิชาที่มี 2 คาบขึ้นไปในช่อง "รอจัด"</span>`;
-    document.getElementById('autoSchedUseConsecSubject').checked = false;
-    toggleConsecSubjectList();
-    document.getElementById('autoSchedModal').classList.add('active');
-}
-
-function closeAutoScheduleModal() {
-    document.getElementById('autoSchedModal').classList.remove('active');
-}
-
 function clearClassSchedule() {
     const classId = document.getElementById('classSelector').value;
     if (!classId) return;
@@ -743,225 +704,6 @@ function clearTeacherAssignments() {
         });
         syncAllDropdowns(); renderManageView(); renderAll(); saveDataToServer();
     });
-}
-
-function toggleConsecInput() {
-    const enabled = document.getElementById('autoSchedUseConsec').checked;
-    const row = document.getElementById('consecInputRow');
-    row.style.opacity = enabled ? '1' : '0.4';
-    row.style.pointerEvents = enabled ? 'auto' : 'none';
-}
-
-function toggleConsecSubjectList() {
-    const enabled = document.getElementById('autoSchedUseConsecSubject').checked;
-    document.getElementById('consecSubjectList').style.display = enabled ? 'block' : 'none';
-}
-
-function buildAutoOccMap() {
-    const occ = {};
-    for (let d = 0; d < 5; d++) {
-        occ[d] = {};
-        for (let p = 1; p <= 8; p++) {
-            occ[d][p] = { classes: new Set(), teachers: new Set() };
-        }
-    }
-    schedules.forEach(s => {
-        if (s.day < 0) return;
-        for (let p = s.startPeriod; p < s.startPeriod + s.duration; p++) {
-            if (occ[s.day] && occ[s.day][p]) {
-                if (s.classId) occ[s.day][p].classes.add(s.classId);
-                if (s.teacherId) occ[s.day][p].teachers.add(s.teacherId);
-            }
-        }
-    });
-    activities.forEach(act => {
-        if (act.day < 0) return;
-        for (let p = act.startPeriod; p < act.startPeriod + act.duration; p++) {
-            if (occ[act.day] && occ[act.day][p]) {
-                occ[act.day][p].isActivity = true;
-            }
-        }
-    });
-    return occ;
-}
-
-function markAutoOccMap(occ, sch) {
-    for (let p = sch.startPeriod; p < sch.startPeriod + sch.duration; p++) {
-        if (occ[sch.day] && occ[sch.day][p]) {
-            if (sch.classId) occ[sch.day][p].classes.add(sch.classId);
-            if (sch.teacherId) occ[sch.day][p].teachers.add(sch.teacherId);
-        }
-    }
-}
-
-function canAutoPlace(sch, day, period, occ, maxConsec) {
-    const duration = sch.duration;
-    if (period + duration - 1 > 8) return false;
-    if (hasBreakInRange(period, duration)) return false;
-    for (let p = period; p < period + duration; p++) {
-        const slot = occ[day] && occ[day][p];
-        if (!slot) return false;
-        if (slot.isActivity) return false;
-        if (sch.classId && slot.classes.has(sch.classId)) return false;
-        if (sch.teacherId && slot.teachers.has(sch.teacherId)) return false;
-    }
-    if (sch.teacherId && maxConsec > 0) {
-        let before = 0;
-        for (let p = period - 1; p >= 1; p--) {
-            if (occ[day][p] && occ[day][p].teachers.has(sch.teacherId)) before++;
-            else break;
-        }
-        let after = 0;
-        for (let p = period + duration; p <= 8; p++) {
-            if (occ[day][p] && occ[day][p].teachers.has(sch.teacherId)) after++;
-            else break;
-        }
-        if (before + duration + after > maxConsec) return false;
-    }
-    return true;
-}
-
-function canPlacePair(teacherId, classId, day, period, occ, maxConsec) {
-    if (period + 1 > 8 || BREAK_IDS.has(period) || BREAK_IDS.has(period + 1)) return false;
-    const s1 = occ[day][period], s2 = occ[day][period + 1];
-    if (!s1 || !s2) return false;
-    if (s1.isActivity || s2.isActivity) return false;
-    if (classId && (s1.classes.has(classId) || s2.classes.has(classId))) return false;
-    if (teacherId && (s1.teachers.has(teacherId) || s2.teachers.has(teacherId))) return false;
-    if (teacherId && maxConsec > 0) {
-        let before = 0;
-        for (let p = period - 1; p >= 1; p--) {
-            if (occ[day][p] && occ[day][p].teachers.has(teacherId)) before++;
-            else break;
-        }
-        let after = 0;
-        for (let p = period + 2; p <= 8; p++) {
-            if (occ[day][p] && occ[day][p].teachers.has(teacherId)) after++;
-            else break;
-        }
-        if (before + 2 + after > maxConsec) return false;
-    }
-    return true;
-}
-
-function getAutoSortedDays(occ, spreadDays) {
-    const dayOrder = [0, 1, 2, 3, 4];
-    if (!spreadDays) return dayOrder;
-    return [...dayOrder].sort((da, db) => {
-        let cntA = 0, cntB = 0;
-        for (let p = 1; p <= 8; p++) {
-            cntA += occ[da][p].classes.size;
-            cntB += occ[db][p].classes.size;
-        }
-        return cntA - cntB;
-    });
-}
-
-function runAutoSchedule() {
-    const useConsec = document.getElementById('autoSchedUseConsec').checked;
-    const maxConsec = useConsec ? (parseInt(document.getElementById('autoSchedMaxConsec').value) || 2) : 0;
-    const spreadDays = document.getElementById('autoSchedSpread').checked;
-    const useConsecSubject = document.getElementById('autoSchedUseConsecSubject').checked;
-    pushUndoState();
-
-    const poolCards = schedules.filter(s => s.day < 0 && s.teacherId);
-    if (poolCards.length === 0) {
-        closeAutoScheduleModal();
-        return showAlert('ไม่มีวิชาในช่อง "รอจัด" ที่มีครูกำกับอยู่');
-    }
-
-    poolCards.sort((a, b) => b.duration - a.duration);
-
-    // คาบ 1-7 (ไม่รวมพัก) ก่อน แล้วค่อยคาบ 8
-    const periodOrder = [...periods.filter(p => !p.isBreak && p.id !== 8).map(p => p.id), 8];
-
-    const occ = buildAutoOccMap();
-    let placed = 0;
-    const failed = [];
-    const alreadyPlaced = new Set();
-
-    // รวบรวม subject keys ที่อนุญาตสอนติดกัน และ grouping สำหรับหาคู่
-    const consecKeys = new Set();
-    const pairGroups = {};
-    if (useConsecSubject) {
-        document.querySelectorAll('.consec-subject-check:checked').forEach(cb => consecKeys.add(cb.value));
-        if (consecKeys.size > 0) {
-            poolCards.forEach(card => {
-                const sk = `${card.subject}|||${card.classId}`;
-                if (!consecKeys.has(sk)) return;
-                const gk = `${card.subject}|||${card.classId}|||${card.teacherId}`;
-                if (!pairGroups[gk]) pairGroups[gk] = [];
-                pairGroups[gk].push(card);
-            });
-        }
-    }
-
-    // Single pass: ทุกวิชาเรียงตามลำดับ ถ้าอยู่ในกลุ่ม "ติดกัน" จะพยายามหาคู่ก่อน
-    poolCards.forEach(sch => {
-        if (alreadyPlaced.has(sch.id)) return;
-
-        const subjectKey = `${sch.subject}|||${sch.classId}`;
-        const groupKey = `${sch.subject}|||${sch.classId}|||${sch.teacherId}`;
-        const dayOrder = getAutoSortedDays(occ, spreadDays);
-
-        // ลองจัดเป็นคู่ถ้าวิชานี้อยู่ในกลุ่ม "ติดกัน" และยังมีคู่ที่รอจัดอยู่
-        if (consecKeys.has(subjectKey) && pairGroups[groupKey]) {
-            const partner = pairGroups[groupKey].find(c => !alreadyPlaced.has(c.id) && c.id !== sch.id);
-            if (partner) {
-                let pairSlot = null;
-                outerPair:
-                for (const day of dayOrder) {
-                    for (const period of periodOrder) {
-                        if (canPlacePair(sch.teacherId, sch.classId, day, period, occ, maxConsec)) {
-                            pairSlot = { day, period };
-                            break outerPair;
-                        }
-                    }
-                }
-                if (pairSlot) {
-                    sch.day = pairSlot.day; sch.startPeriod = pairSlot.period;
-                    partner.day = pairSlot.day; partner.startPeriod = pairSlot.period + 1;
-                    markAutoOccMap(occ, sch);
-                    markAutoOccMap(occ, partner);
-                    alreadyPlaced.add(sch.id);
-                    alreadyPlaced.add(partner.id);
-                    placed += 2;
-                    return;
-                }
-                // ถ้าหาคู่ไม่ได้ ตกลงมาจัดแบบเดี่ยว
-            }
-        }
-
-        // จัดแบบเดี่ยว
-        let foundSlot = null;
-        outer:
-        for (const day of dayOrder) {
-            for (const period of periodOrder) {
-                if (canAutoPlace(sch, day, period, occ, maxConsec)) {
-                    foundSlot = { day, period };
-                    break outer;
-                }
-            }
-        }
-        if (foundSlot) {
-            sch.day = foundSlot.day;
-            sch.startPeriod = foundSlot.period;
-            markAutoOccMap(occ, sch);
-            placed++;
-        } else {
-            failed.push(`${sch.subject} (${sch.classId})`);
-        }
-    });
-
-    closeAutoScheduleModal();
-    renderAll();
-    saveDataToServer();
-
-    let msg = `จัดตารางอัตโนมัติเสร็จสิ้น!\n✅ จัดได้ ${placed} วิชา`;
-    if (failed.length > 0) {
-        msg += `\n❌ จัดไม่ได้ ${failed.length} วิชา:\n${failed.join('\n')}`;
-    }
-    showAlert(msg);
 }
 
 // ==========================================

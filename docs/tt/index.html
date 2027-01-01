@@ -280,6 +280,13 @@ body.ro .ed, body.ro .btn-return-pool { display: none !important; } body.ro .sch
 .su-sl { display: grid; grid-template-columns: 74px 90px 1fr; gap: 10px; align-items: center; margin-top: 6px; } .su-sl span { color: #54617a; font-size: 13.5px; } .su-sl [data-cd] { grid-column: span 1; width: 150px; } .su-sl:has([data-cd]) { grid-template-columns: 90px 160px 1fr; } .su-2 { display: grid; grid-template-columns: 1fr 120px 70px; gap: 4px 10px; border-top: 1px solid #edf1f6; padding: 10px 0; font-size: 13.5px; } .su-2 input { width: 100%; } .su-2 small { grid-column: 1/-1; color: #54617a; }
 .su-ac { display: grid; grid-template-columns: 1fr 1.3fr .7fr auto; gap: 8px; align-items: end; font-size: 13.5px; font-weight: 600; padding: 8px 0 12px; border-top: 1px solid #edf1f6; } .su-ac input, .su-ac select { width: 100%; margin-top: 3px; } .tt-b.dg { background: #b91c1c; color: #fff; border-color: #b91c1c; }
 @media (max-width: 1100px) { .su-top { grid-template-columns: 1fr; } .su-tl { columns: 1; } #suGrid th:first-child { min-width: 140px; } .su-ac { grid-template-columns: 1fr 1fr; } .su-bar { width: calc(100vw - 50px); flex-wrap: wrap; } }
+/* จัดอัตโนมัติ + แบ่งครู */
+dialog.ap-w { width: min(960px, calc(100vw - 24px)); } .ap-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 12px; margin-top: 12px; } .ap-o { border: 2px solid #d3dfee; border-radius: 13px; padding: 13px 16px; background: #fff; text-align: left; font-size: 14.5px; color: #14233a; } button.ap-o { cursor: pointer; } .ap-o[aria-pressed=true], .ap-o.on { border-color: var(--primary); background: #eef4fb; } .ap-o > b { display: block; font-size: 16px; } .ap-o small { color: #54617a; font-size: 13.5px; }
+.ap-l { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid #dfe7f1; } .ap-l b { font-weight: 600; } .ap-l .good { color: #166534; } .ap-l .bad { color: #b91c1c; } .ap-t { float: right; font-size: 12.5px; font-weight: 600; background: #dff3e4; color: #166534; border-radius: 99px; padding: 2px 10px; }
+.ap-r { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #edf1f6; flex-wrap: wrap; font-size: 14.5px; } .ap-r small { color: #54617a; } .ap-d { width: 38px; height: 31px; border-radius: 8px; border: 1.5px solid #dce8f7; background: #dce8f7; color: #173a69; font-weight: 600; font-size: 13.5px; cursor: pointer; margin-left: 4px; } .ap-d[aria-pressed=false] { background: #fff; border: 1.5px dashed #b6c3d4; color: #7b889d; text-decoration: line-through; }
+.ap-c { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .ap-wait { text-align: center; padding: 34px 10px; } .ap-wait .project-loading-spinner { margin: 0 auto 14px; } .ap-warn { background: #fff4dc; border: 1px solid #e3a72f; border-radius: 10px; padding: 9px 13px; font-size: 14px; margin-top: 12px; } .ap-list { max-height: 210px; overflow: auto; } .ap-bar .tt-b.p { border-color: #fff; }
+.schedule-block.ap-new { background: #fff7d6; border-left-color: #e3a72f; outline: 2px solid #e3a72f; outline-offset: -2px; } body.pv .highlight-related:not(.ap-new) { background: #eff6ff; border-left-color: var(--primary); box-shadow: none; } body.pv .tt-tabs, body.pv #ttSel { pointer-events: none; opacity: .45; }
+.sp-b { border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 4px 2px 0; } .sp-r { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-top: 8px; }
 /* หน้าพิมพ์ */
 .pp { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 16px; }
 .pp-l { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; min-height: 0; } .pp-l input[type=search] { margin: 10px 0 6px; width: 100%; }
@@ -324,7 +331,7 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
                     <select id="teacherSelector" onchange="renderAll()"></select>
                 </div>
                 <div style="display:flex; gap:8px; align-items:center;">
-                    <button class="btn-primary ed" onclick="openAutoScheduleModal()" style="background:var(--primary); white-space:nowrap;">⚡ จัดตารางอัตโนมัติ</button>
+                    <button class="btn-primary ed" id="apOpen" onclick="apStart()" style="background:var(--primary); white-space:nowrap;">⚡ จัดตารางอัตโนมัติ</button>
                     <button id="btnUndo" class="btn-undo-redo ed" onclick="undoAction()" title="ย้อนกลับ (Ctrl+Z)" disabled>↩</button>
                     <button id="btnRedo" class="btn-undo-redo ed" onclick="redoAction()" title="ทำซ้ำ (Ctrl+Y)" disabled>↪</button>
                 </div>
@@ -367,7 +374,7 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
                                     <th width="7%">ลำดับ</th>
                                     <th width="30%">ชื่อวิชา</th>
                                     <th width="14%">รหัสวิชา</th>
-                                    <th width="10%">ชม./สด</th>
+                                    <th width="10%">ชม.</th>
                                     <th width="14%">รวมห้อง</th>
                                     <th width="25%">กำหนดครู</th>
                                 </tr>
@@ -405,61 +412,9 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
             <div class="su-sc"><table id="suGrid"></table></div>
             <p class="su-h" style="margin:10px 0 0">พิมพ์ตัวเลขลงช่องได้เลย กด Enter หรือลูกศรเพื่อไปช่องถัดไป ลบตัวเลข = ห้องนั้นไม่เรียน · กดชื่อวิชาเพื่อแก้ชื่อและรหัส</p>
           </div>
-          <div class="su-bar" id="suBar" role="status" hidden><span id="suMsg"></span><button class="tt-b" id="suDo"></button></div>
         </div>
 </div>
-<div id="autoSchedModal" class="modal-overlay">
-        <div class="modal-content" style="max-width:480px;">
-            <div class="modal-header">⚡ จัดตารางอัตโนมัติ</div>
-            <div class="modal-body">
-                <p style="color:#475569; font-size:14px; margin-top:0; margin-bottom:14px;">ระบบจะนำวิชาทั้งหมดที่อยู่ใน <b>"รอจัด"</b> และมีครูกำกับแล้ว เติมลงตารางโดยอัตโนมัติ</p>
-                <div id="autoSchedWarning" style="display:none; background:#fef2f2; border:1px solid #fca5a5; border-radius:6px; padding:10px; color:#dc2626; font-size:13px; margin-bottom:14px;"></div>
-
-                <div style="font-weight:bold; font-size:13px; color:#374151; margin-bottom:10px; letter-spacing:0.03em;">เลือกเงื่อนไขที่ต้องการใช้:</div>
-
-                <div style="display:flex; flex-direction:column; gap:10px;">
-
-                    <!-- เงื่อนไข 1: จำกัดคาบต่อเนื่อง -->
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0;">
-                            <input type="checkbox" id="autoSchedUseConsec" checked onchange="toggleConsecInput()" style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
-                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">จำกัดชั่วโมงสอนต่อเนื่อง (ต่อครู)</span>
-                        </label>
-                        <div id="consecInputRow" style="display:flex; align-items:center; gap:10px; margin-top:10px; padding-left:23px;">
-                            <input type="number" id="autoSchedMaxConsec" value="2" min="1" max="8" style="width:68px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:6px; font-size:14px; ">
-                            <span style="color:#64748b; font-size:13px;">คาบสูงสุดติดต่อกัน</span>
-                        </div>
-                    </div>
-
-                    <!-- เงื่อนไข 2: กระจายวัน -->
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                            <input type="checkbox" id="autoSchedSpread" checked style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
-                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">กระจายคาบให้เท่ากันทุกวัน</span>
-                        </label>
-                        <p style="color:#64748b; font-size:12px; margin:6px 0 0 23px;">จัดวันที่มีคาบรวมน้อยกว่าก่อน (ใช้คาบ 8 เป็นตัวเลือกสุดท้าย)</p>
-                    </div>
-
-                    <!-- เงื่อนไข 3: สอนติดกัน 2 คาบ -->
-                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;">
-                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-                            <input type="checkbox" id="autoSchedUseConsecSubject" onchange="toggleConsecSubjectList()" style="width:15px; height:15px; flex-shrink:0; accent-color:var(--primary);">
-                            <span style="font-weight:bold; font-size:14px; color:#1e293b;">อนุญาตให้บางวิชาสอนติดกัน 2 คาบ</span>
-                        </label>
-                        <p style="color:#64748b; font-size:12px; margin:6px 0 6px 23px;">วิชาที่เลือกจะพยายามจัดให้ 2 คาบติดกันในวันเดียวกันก่อน</p>
-                        <div id="consecSubjectList" style="display:none; padding-left:23px; max-height:150px; overflow-y:auto; border-top:1px solid #e2e8f0; padding-top:8px;"></div>
-                    </div>
-
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-primary" style="background:#94a3b8;" onclick="closeAutoScheduleModal()">ยกเลิก</button>
-                <button class="btn-primary" style="background:var(--primary);" onclick="runAutoSchedule()">⚡ เริ่มจัดตาราง</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="customModal" class="modal-overlay">
+<div id="customModal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header" id="modalTitle">✏️ แก้ไขข้อมูล</div>
             <div class="modal-body" id="modalBody"></div>
@@ -497,10 +452,14 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
 <div id="projectLoadingOverlay" class="project-loading-overlay"><div class="project-loading-card"><div class="project-loading-spinner"></div><div class="project-loading-label" id="projectLoadingLabel">กำลังเปิดตาราง</div><div class="project-loading-name" id="projectLoadingName"></div></div></div>
 <dialog class="tt-d" id="ttDlg"></dialog>
 <dialog class="tt-d" id="ttAsk" style="width:min(460px,calc(100vw - 24px))"></dialog>
+<div class="su-bar" id="suBar" role="status" hidden><span id="suMsg"></span><button class="tt-b" id="suDo"></button></div>
+<div class="su-bar ap-bar" id="apBar" role="status" hidden><span id="apMsg"></span><button class="tt-b p" id="apUse">ใช้แบบนี้</button><button class="tt-b" id="apBack">กลับไปเลือก</button></div>
 <div id="ttPrint"></div>
-<script src="timetable.js?v=2570-01-01i"></script>
-<script src="print.js?v=2570-01-01i"></script>
-<script src="setup.js?v=2570-01-01i"></script>
-<script src="sync.js?v=2570-01-01i"></script>
+<script src="timetable.js?v=2570-01-01j"></script>
+<script src="print.js?v=2570-01-01j"></script>
+<script src="auto.js?v=2570-01-01j"></script>
+<script src="setup.js?v=2570-01-01j"></script>
+<script src="auto-ui.js?v=2570-01-01j"></script>
+<script src="sync.js?v=2570-01-01j"></script>
 </body>
 </html>

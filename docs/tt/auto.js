@@ -4,7 +4,7 @@
     const P = [1, 2, 3, 5, 6, 7, 8], HALF = [[1, 2, 3], [5, 6, 7, 8]];
     /* น้ำหนัก: ชน/ไม่ว่าง ห้ามเด็ดขาด ที่เหลือเรียงตามแบบแผนตารางที่โรงเรียนจัดเอง 2 เทอม และที่ผู้ใช้สั่ง (เกลี่ยทุกวัน เช้า-บ่าย มีพัก) */
     const W = { clash: 400, rep: 20, gap: 18, p8: 24, run4: 14, run3: 1.5, site: 5, off: 7, spread: 1.6, half: 1.2, heavy: 5, move: 9 };
-    const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+    const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 0x1000193); return h >>> 0; };
     const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const farOf = c => /ดอนจั่น|แม่อีด/.exec((c.fullName || '') + (c.roomName || '')) ? (/ดอนจั่น|แม่อีด/.exec(c.fullName + c.roomName))[0] : '';
 
@@ -42,7 +42,7 @@
         const okSlot = (b, day, p) => { if (p < 1 || p + b.du > 9) return false; for (let i = 0; i < b.du; i++) { if (p + i === 4 || act.has(day * 10 + p + i)) return false; } return !off[b.t].has(day); };
         const SL = B.map(b => { const a = []; for (let x = 0; x < 5; x++) for (const p of P) if (okSlot(b, x, p)) a.push([x, p]); return a; });
         /* ตารางนับ */
-        const oc = new Int16Array(nC * 50), ot = new Int16Array(nT * 50), rs = new Int16Array(sid.size * 5), fr = Array.from({ length: nT * 50 }, () => null), cs = Array.from({ length: nC }, () => new Set()); B.forEach(b => b.c.forEach((c, i) => cs[c].add(b.s[i]))); const csA = cs.map(s => [...s]);
+        const oc = new Int16Array(nC * 50), ot = new Int16Array(nT * 50), rs = new Int16Array(sid.size * 5), cs = Array.from({ length: nC }, () => new Set()); B.forEach(b => b.c.forEach((c, i) => cs[c].add(b.s[i]))); const csA = cs.map(s => [...s]);
         const tb = Array.from({ length: nT }, () => []), cb = Array.from({ length: nC }, () => []); B.forEach((b, i) => { tb[b.t].push(i); b.c.forEach(c => cb[c].push(i)); });
         const mark = (b, v) => { if (b.d < 0) return; for (let i = 0; i < b.du; i++) { const k = b.d * 10 + b.p + i; for (const c of b.c) oc[c * 50 + k] += v; ot[b.t * 50 + k] += v; } for (const s of b.s) rs[s * 5 + b.d] += v; };
         const load = tb.map(a => a.reduce((s, i) => s + B[i].du, 0)), open = off.map(x => 5 - x.size);
@@ -52,16 +52,16 @@
             if (open[t] > 0) { const want = L / open[t]; if (!n && L >= open[t] * 2 && !off[t].has(x)) e += W.off; const z = Math.abs(n - want) - .6; if (z > 0) e += W.spread * z * z; if (n >= 2 && want >= 2.5 && (!h[0] || !h[1]) && !(x === 4 && act.size)) e += W.half * 2; if (n > 6) e += W.heavy * (n - 6); } return e;
         };
         const sDay = (t, x) => { let e = 0; for (let k = 0; k < 2; k++) { let a = null, two = 0; for (const i of tb[t]) { const b = B[i]; if (b.d === x && (k ? b.p > 4 : b.p < 4)) { if (a === null) a = b.far; else if (a !== b.far) two = 1; } } e += two * W.site; } return e; };
-        const mv = b => o.keep === 'min' && b.d0 >= 0 && (b.d !== b.d0 || b.p !== b.p0) ? W.move * b.du : 0;
+        const mv = b => o.keep === 'min' && b.d0 >= 0 && (b.d !== b.d0 || b.p !== b.p0) ? (o.move || W.move) * b.du : 0;
         const multi = tb.map(a => new Set(a.map(i => B[i].far)).size > 1);
         const keyc = [], keyt = []; const local = () => { let e = 0; for (const k of keyc) e += cDay((k / 5) | 0, k % 5); for (const k of keyt) { const t = (k / 5) | 0, x = k % 5; e += tDay(t, x); if (multi[t]) e += sDay(t, x); } return e; }; const pc = k => { if (!keyc.includes(k)) keyc.push(k); }, pt = k => { if (!keyt.includes(k)) keyt.push(k); };
         const total = () => { let e = 0; for (let c = 0; c < nC; c++) for (let x = 0; x < 5; x++) e += cDay(c, x); for (let t = 0; t < nT; t++) for (let x = 0; x < 5; x++) { e += tDay(t, x); if (multi[t]) e += sDay(t, x); } for (const b of B) e += mv(b); return e; };
         /* เริ่ม: ของเดิมอยู่ที่เดิม ที่เหลือวางช่องที่เสียน้อยสุด ก้อนใหญ่ก่อน */
         const dead = []; B.forEach((b, i) => { if (b.d >= 0 && !b.lk && !okSlot(b, b.d, b.p)) b.d = -1; }); B.forEach(b => mark(b, 1));
         B.map((b, i) => i).filter(i => B[i].d < 0).sort((a, b) => B[b].du * B[b].c.length - B[a].du * B[a].c.length || SL[a].length - SL[b].length).forEach(i => { const b = B[i]; if (!SL[i].length) { dead.push(i); return; } let best = null, be = 1e9; for (const [x, p] of SL[i]) { b.d = x; b.p = p; mark(b, 1); let e = tDay(b.t, x) + R() * 2; for (const c of b.c) e += cDay(c, x); mark(b, -1); if (e < be) { be = e; best = [x, p]; } } [b.d, b.p] = best; mark(b, 1); });
-        const free = B.map((b, i) => i).filter(i => !B[i].lk && SL[i].length > 1 && !dead.includes(i)); let cur = total(), best = cur, snap = B.map(b => [b.d, b.p]); const N = o.iters || 400000, t0 = Date.now(), hot = o.keep === 'min' ? 12 : 22; let n = 0;
-        for (; n < N && free.length; n++) {
-            if (!(n & 1023) && o.ms && Date.now() - t0 > o.ms) break; const T = hot * Math.pow(.012, n / N), i = free[(R() * free.length) | 0], b = B[i]; let x, p; if (o.keep === 'min' && b.d0 >= 0 && R() < .25 && okSlot(b, b.d0, b.p0)) { x = b.d0; p = b.p0; } else [x, p] = SL[i][(R() * SL[i].length) | 0]; if (x === b.d && p === b.p) continue;
+        const free = B.map((b, i) => i).filter(i => !B[i].lk && SL[i].length > 1 && !dead.includes(i)); let cur = total(), best = cur, snap = B.map(b => [b.d, b.p]); const N = o.iters || 400000, t0 = Date.now(), hot = o.keep === 'min' ? 12 : 22; let n = 0, fr0 = 0;
+        for (; n < N && free.length; n++) {   // เครื่องช้า: เร่งให้เย็นทันเวลา ไม่ตัดจบกลางคัน
+            if (!(n & 1023)) { fr0 = Math.max(n / N, o.ms ? (Date.now() - t0) / o.ms : 0); if (fr0 >= 1) break; } const T = hot * Math.pow(.012, fr0), i = free[(R() * free.length) | 0], b = B[i]; let x, p; if (o.keep === 'min' && b.d0 >= 0 && R() < .25 && okSlot(b, b.d0, b.p0)) { x = b.d0; p = b.p0; } else [x, p] = SL[i][(R() * SL[i].length) | 0]; if (x === b.d && p === b.p) continue;
             /* ช่องปลายทางมีของห้องเดียวกันอยู่: สลับที่กันทั้งก้อน */
             const M = [[b, x, p]]; if (R() < .75) { let ok = 1; for (const j of cb[b.c[(R() * b.c.length) | 0]]) { const q = B[j]; if (q === b || q.d !== x || q.p + q.du <= p || q.p >= p + b.du) continue; const y = b.p + (q.p - p); if (q.lk || q.p < p || q.p + q.du > p + b.du || !okSlot(q, b.d, y)) { ok = 0; break; } M.push([q, b.d, y]); } if (!ok) continue; }
             keyc.length = keyt.length = 0; let e0 = 0, e1 = 0; for (const [q, a] of M) { for (const c of q.c) { pc(c * 5 + q.d); pc(c * 5 + a); } pt(q.t * 5 + q.d); pt(q.t * 5 + a); e0 += mv(q); } e0 += local(); const old = M.map(([q]) => [q.d, q.p]); for (const [q] of M) mark(q, -1); for (const [q, a, y] of M) { q.d = a; q.p = y; mark(q, 1); e1 += mv(q); } e1 += local(); const de = e1 - e0;
@@ -70,7 +70,7 @@
         B.forEach(b => mark(b, -1)); B.forEach((b, i) => { [b.d, b.p] = snap[i]; mark(b, 1); });
         /* ที่ยังชนหรือไม่มีช่อง = จัดไม่ลง เอากลับไปรอจัด ไม่ปล่อยให้ชนในตาราง */
         const bad = []; B.map((b, i) => i).filter(i => !B[i].lk).sort((a, b) => B[a].du - B[b].du).forEach(i => { const b = B[i]; let hit = dead.includes(i); if (b.d >= 0) for (let k = 0; k < b.du; k++) { const z = b.d * 10 + b.p + k; if (ot[b.t * 50 + z] > 1 || b.c.some(c => oc[c * 50 + z] > 1)) hit = 1; } if (hit) { mark(b, -1); b.d = -1; bad.push(b); } });
-        let uid = 0; const used2 = new Set(), nid = () => 's_au_' + (o.stamp || 0) + '_' + (o.seed || 1) + '_' + uid++; const out = d.schedules.filter(s => skip.some(m => m.id === s.mappingId)).map(s => ({ ...s }));
+        let uid = 0; const used2 = new Set(), nid = () => 's_au_' + (o.stamp || 0) + '_' + (o.seed || 1) + '_' + uid++; const out = d.schedules.filter(s => !mById.has(s.mappingId) || skip.some(m => m.id === s.mappingId)).map(s => ({ ...s }));
         B.forEach(b => b.ms.forEach((m, k) => { const base = { mappingId: m.id, classId: m.classId, teacherId: m.teacherId, subject: m.subject, subjectCode: m.code }, id = b.ids[k] && !used2.has(b.ids[k]) ? b.ids[k] : nid(); used2.add(id); if (b.d >= 0) out.push({ id, ...base, day: b.d, startPeriod: b.p, duration: b.du }); else for (let q = 0; q < b.du; q++) out.push({ id: q ? nid() : id, ...base, day: -1, startPeriod: -1, duration: 1 }); }));
         const why = b => { const t = tch[b.t], room = open[b.t] * 7 - [...act].filter(z => !off[b.t].has((z / 10) | 0)).length; if (load[b.t] > room) return `${t} มี ${load[b.t]} คาบ แต่วันที่มาสอนได้มีแค่ ${room} ช่อง`; for (const c of b.c) { const h = cb[c].reduce((s, i) => s + B[i].du, 0), cap = 35 - act.size; if (h > cap) return `${cls[c]} มี ${h} คาบ เกินช่องที่มี ${cap}`; } return `ช่องว่างของ${cls[b.c[0]]}กับ${t}ไม่ตรงกัน`; };
         return { schedules: out, score: best, iters: n, moved: B.filter(b => b.d0 >= 0 && (b.d !== b.d0 || b.p !== b.p0)).reduce((s, b) => s + b.du, 0), placed: B.filter(b => b.d0 < 0 && b.d >= 0).reduce((s, b) => s + b.du, 0), bad: bad.map(b => ({ subject: b.ms[0].subject, classes: b.ms.map(m => m.classId), teacher: b.ms[0].teacherId, du: b.du, why: why(b) })), skip: skip.map(m => ({ subject: m.subject, classId: m.classId, h: m.hours })) };
@@ -86,3 +86,4 @@
         Object.values(wk).forEach(w => { const a = [0, 1, 2, 3, 4].map(x => w[x] || 0), L = a.reduce((x, y) => x + y, 0); if (L >= 10) { r.offday += a.filter(x => !x).length; r.dev += Math.max(...a) - Math.min(...a); } }); return r;
     };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
+if (typeof importScripts === 'function') onmessage = e => { try { postMessage({ r: autoPlan(e.data.d, e.data.o) }); } catch (x) { postMessage({ e: String(x && x.message || x) }); } };
