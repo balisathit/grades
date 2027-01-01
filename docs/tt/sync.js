@@ -1,5 +1,5 @@
 // โหลด/บันทึกกับเซิร์ฟเวอร์ (apps-script/Timetable.gs) สิทธิ์ และการจัดการตารางแต่ละเทอม
-const TT_VER = '2570-01-01n';
+const TT_VER = '2570-01-02a';
 const TT_API = 'https://script.google.com/macros/s/AKfycbwfvIASShTBm-ON4K9LbuVMPZmVgSphL5teSqruUiHI-j64IsXrN1nC6iQpSshnyw34-Q/exec';   // ลิงก์ /exec ของ Timetable.gs
 const NFC_LOGIN = 'https://balisathit.github.io/nfc-attendance/?next=grades&p=tt';
 let RO = true, CUR = null, ME = null, LIST = [];
@@ -54,7 +54,7 @@ function gate(h) { $t('ttGate').innerHTML = h; $t('ttGate').hidden = false; $t('
 const nm_ = s => String(s || '').replace(/[\s\u200b-\u200d]/g, '').replace(/\u0E4D\u0E32/g, '\u0E33').replace(/^พม\./, 'พระมหา').replace(/^(ครู|อาจารย์|อ\.)/, '').replace(/^(นางสาว|น\.ส\.|นาง|นาย)/, '');
 function mine_() { const n = nm_(ME.name), f = nm_(String(ME.name).trim().split(/\s+/)[0]); const a = teacherList.find(t => nm_(t) === n); if (a) return a; const b = teacherList.filter(t => nm_(t.trim().split(/\s+/)[0]) === f); return b.length === 1 && f.length > 3 ? b[0] : ''; }
 async function loadList(want) {
-    const r = await api('list'); ME = r.me; LIST = r.list; RO = !ME.editor; document.body.classList.toggle('ro', RO); $t('ttMe').textContent = ME.name; $t('ttGate').hidden = true; $t('ttBar').hidden = false;
+    const r = await api('list'); ME = r.me; LIST = r.list; RO = !ME.editor; document.body.classList.toggle('ro', RO); $t('ttMe').textContent = ME.name; $t('ttGate').hidden = true; $t('ttBar').hidden = false; tvMode(RO);
     const live = LIST.filter(t => t.st !== 'ลบ'), s = $t('ttSel'), opt = a => a.map(t => `<option value="${PE(t.id)}">${PE(t.name)}</option>`).join(''), grp = (n, a) => a.length ? `<optgroup label="${n}">${opt(a)}</optgroup>` : '';
     s.innerHTML = RO ? opt(live) : grp('ประกาศใช้แล้ว ครูทุกท่านเห็น', live.filter(t => t.st === 'ประกาศใช้')) + grp('ร่าง เห็นเฉพาะผู้จัดตาราง', live.filter(t => t.st !== 'ประกาศใช้'));
     if (!live.length) { CUR = null; if (RO) gate('<p>ยังไม่มีตารางที่ประกาศใช้</p>'); else { $t('ttApp').hidden = true; $t('ttGate').innerHTML = '<p>ยังไม่มีตาราง กด “+ สร้างโปรเจกต์ใหม่” เพื่อเริ่ม</p>'; $t('ttGate').hidden = false; } return; }
@@ -69,7 +69,7 @@ async function openT(id) {
         apOff(); _undoStack = []; _redoStack = []; _updateUndoRedoBtns(); SV.last = snapNow(); st_(RO ? '' : 'บันทึกแล้ว', 'okk'); LSS('tt_cur', id); $t('ttSel').value = id;
         $t('ttApp').hidden = false; $t('ttGate').hidden = true; syncAllDropdowns(); if (first || !teacherList.includes(old.t)) { const m = mine_(); if (m) { $t('teacherSelector').value = m; pMode = RO ? 'teacher' : pMode; } } pId = ''; pSel.clear();
         $t('ttPub').innerHTML = RO || CUR.st === 'ประกาศใช้' ? '' : '<p class="tt-note">โปรเจกต์นี้เป็นร่าง ครูท่านอื่นยังไม่เห็น ประกาศใช้ได้ที่ “จัดการโปรเจกต์นี้”</p>';
-        switchTab(document.querySelector('.tt-tabs .active').id.slice(4));
+        switchTab(document.querySelector('.tt-tabs .active').id.slice(4)); tvLoad();
     } catch (e) { CUR = null; if (e.code === 'login') return toLogin(); $t('ttApp').hidden = true; $t('ttGate').innerHTML = `<p>เปิดตารางไม่สำเร็จ: ${PE(e.message)}</p><button class="tt-b p" id="gRe">ลองใหม่</button>`; $t('ttGate').hidden = false; $t('gRe').onclick = () => openT(id); } finally { hideProjectLoading(); }
 }
 $t('ttSel').onchange = async e => { const id = e.target.value; if (CUR && !(await leave_())) { e.target.value = CUR.id; return; } openT(id); };

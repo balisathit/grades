@@ -5,10 +5,11 @@
  *
  * ข้อมูล: 1 ตาราง = 1 ไฟล์ JSON ในโฟลเดอร์ DATA · แท็บ "ตาราง" เก็บชื่อ สถานะ และเลขรุ่น (rev)
  * เว็บเดิม: อ่านอย่างเดียวผ่าน old_() จุดเดียว คืนเฉพาะข้อความ จึงเขียนกลับไม่ได้ */
-const TVER = '2570-01-01a', TTZ = 'Asia/Bangkok';
+const TVER = '2570-01-01b', TTZ = 'Asia/Bangkok';
 const T_SHEET = '1ZG9awS9f0nWCqasR_Q_OGz4fTGPl-D44UJtx3A_tGjA', T_DATA = '1aZYYXpFnXHKJixzFpyQPTv1hcU2fXCJv', T_BK = '1wGp_3MOLPf3mlIEUpScDP-MiiWKLt95g';
 const OLD_DATA = '12v2FPDTXKui5eMB9YC-OOxh0FdwwMm2-';                            // โฟลเดอร์ของเว็บเดิม อ่านอย่างเดียว
 const NFC = 'https://script.google.com/macros/s/AKfycbwCg4F2MIu7Ge8zfzWSkV4qe7f4RK8WrN6d89D5ZH4WZ4TePln5mbQ9XbBFiCxkZ2tF/exec';
+const DUTY = '1etc_F3VG85EzOpzsI3yMlDDN5p71jqCm3_FZviwLtWg';                             // ชีตระบบเวร/โฮมรูม อ่านอย่างเดียว (ครูประจำชั้น)
 const LIST = 'ตาราง', TLOG = 'Log', TPERM = 'สิทธิ์';
 const THEAD = { 'ตาราง': ['รหัส', 'ชื่อ', 'สถานะ', 'รุ่น', 'แก้ล่าสุด', 'ผู้แก้', 'ไฟล์', 'สำรองล่าสุด'], 'Log': ['เมื่อ', 'ผู้ทำ', 'ทำอะไร', 'ตาราง', 'รายละเอียด'], 'สิทธิ์': ['ชื่อ-สกุล (ตรงกับระบบลงเวลา)', 'หมายเหตุ'] };
 const L = { ID: 0, NAME: 1, ST: 2, REV: 3, AT: 4, BY: 5, FILE: 6, BK: 7 };         // สถานะ: ประกาศใช้ / ร่าง / ลบ
@@ -26,7 +27,7 @@ function setup() {
 
 /* ---------- รับคำขอ ---------- */
 const TACT = {
-  list: { fn: (p, me) => ({ me, ver: TVER, list: list_(me) }) }, load: { fn: load_ },
+  list: { fn: (p, me) => ({ me, ver: TVER, list: list_(me) }) }, load: { fn: load_ }, home: { fn: home_ },
   save: { fn: save_, ed: 1 }, create: { fn: new_, ed: 1 }, rename: { fn: rename_, ed: 1 }, publish: { fn: publish_, ed: 1 }, remove: { fn: remove_, ed: 1 }, unremove: { fn: unremove_, ed: 1 },
   backups: { fn: backups_, ed: 1 }, restore: { fn: restore_, ed: 1 }, oldlist: { fn: () => ({ old: old_().map(o => ({ name: o.name, at: o.at })) }), ed: 1 }, oldcopy: { fn: oldcopy_, ed: 1 }
 };
@@ -63,6 +64,30 @@ function who_(p) {
   }
   const admin = u.role === 'admin', n = norm_(u.name);
   return { name: u.name, admin, editor: admin || (n.length > 3 && rows_(TPERM).some(r => norm_(r[0]) === n)) };
+}
+
+/* ---------- หน้าครู: ครูประจำชั้นจากโฮมรูม + วันหยุด/วันพระจากระบบลงเวลา (อ่านอย่างเดียวทั้งคู่) ----------
+ * ส่วนไหนดึงไม่ได้ บอกหน้าเว็บตรงๆ (hrErr/holErr) ตารางยังเปิดได้ */
+function home_(p) {
+  const f = find_(p.id), m = /(\d)\s*\/\s*(25\d\d)/.exec(f.r[L.NAME]), o = { hr: [], hol: {}, brk: [] };
+  try { if (m) o.hr = memo_('hr:' + m[2] + m[1], 300, () => homeroom_(String(m[2] - 543), m[1])); } catch (e) { console.error('home hr', e && e.stack); o.hrErr = 1; }
+  try { const h = memo_('hol', 600, holidays_); o.hol = h.hol; o.brk = h.brk; } catch (e) { console.error('home hol', e && e.stack); o.holErr = 1; }
+  return o;
+}
+/* จำไว้สั้นๆ · ต้นทางล่มชั่วคราวใช้ค่าล่าสุดที่เคยได้ (ไม่เกิน 6 ชม.) */
+function memo_(k, sec, fn) {
+  const c = CacheService.getScriptCache(), a = c.get(k); if (a) return JSON.parse(a);
+  try { const v = JSON.stringify(fn()); c.put(k, v, sec); c.put(k + ':old', v, 21600); return JSON.parse(v); } catch (e) { const b = c.get(k + ':old'); if (b) { console.error('ใช้ค่าเดิมแทน ' + k, e); return JSON.parse(b); } throw e; }
+}
+function homeroom_(y, t) {
+  const b = SpreadsheetApp.openById(DUTY), get = (n, w) => { const s = b.getSheetByName(n); if (!s) throw new Error('ไม่พบแท็บ ' + n); const k = s.getLastRow(); return k < 2 ? [] : s.getRange(2, 1, k - 1, w).getValues().map(r => r.map(str_)); };
+  const who = {}; get('บุคคล', 3).forEach(r => { who[r[0]] = (r[1] + ' ' + r[2]).trim(); });
+  return get('ห้องโฮมรูม', 8).filter(r => r[1] === y && r[2] === t).map(r => ({ c: r[3], w: r[4], n: [r[6] || who[r[5]]].concat(r[7].split(',').map(x => who[x.trim()])).filter(Boolean) }));
+}
+function holidays_() {
+  const d = n => Utilities.formatDate(new Date(Date.now() + n * 864e5), TTZ, 'yyyy-MM-dd');
+  const r = JSON.parse(UrlFetchApp.fetch(NFC, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ action: 'holidays', from: d(-14), to: d(60) }), muteHttpExceptions: true }).getContentText()); if (!r || !r.ok) throw new Error('ระบบลงเวลาไม่ส่งวันหยุด');
+  const o = { hol: {}, brk: [] }; (r.holidays || []).forEach(x => { o.hol[x.date] = String(x.name); }); (r.academic || []).forEach(x => { if (x.type === 'ปิดภาค') o.brk.push([x.from, x.to]); }); return o;
 }
 
 /* ---------- ข้อมูลตาราง ---------- */

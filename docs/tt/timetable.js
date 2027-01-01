@@ -151,7 +151,7 @@ function showPrompt(icon, title, desc, placeholder, onConfirm, defaultValue) {
 // 2. Navigation
 // ==========================================
 function switchTab(tabId) {
-    ['home', 'export', 'manage'].forEach(t => {
+    ['home', 'export', 'manage', 'mine', 'find'].forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         document.getElementById('nav-' + t).classList.remove('active');
     });
@@ -159,6 +159,7 @@ function switchTab(tabId) {
     document.getElementById('nav-' + tabId).classList.add('active');
     if (tabId === 'home') { syncAllDropdowns(); renderAll(); }
     if (tabId === 'export') openPrint();
+    if (tabId === 'mine' || tabId === 'find') tvDraw();
     if (tabId === 'manage') { syncAllDropdowns(); renderManageView(); }
 }
 
