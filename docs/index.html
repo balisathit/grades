@@ -146,7 +146,7 @@ button.hzc:hover{outline:2.5px solid var(--p);outline-offset:1px}.hzk:hover,.hzv
 <dialog id="dlg"></dialog><div id="upd" hidden><span class="spin"></span> กำลังอัปเดต</div><div id="toast" role="status" hidden></div><div id="paper"></div>
 <script>{
 const API = 'https://script.google.com/macros/s/AKfycbxgEplN9zLRlokbp8sJPrrAgh5t3zQUpO--EvYXBmR4oICNW-7YE6GHtlO1_H9huOMW/exec';                       // ลิงก์ /exec ของ Apps Script "ระบบผลการเรียน"
-const NFC = '/nfc-attendance/', VER = '2570-01-01l', TT_ON = true;   // TT_ON: เปิดลิงก์ไประบบตารางสอน เมื่อใส่ลิงก์เซิร์ฟเวอร์ใน tt/sync.js แล้ว
+const NFC = '/nfc-attendance/', VER = '2570-01-01m', TT_ON = true;   // TT_ON: เปิดลิงก์ไประบบตารางสอน เมื่อใส่ลิงก์เซิร์ฟเวอร์ใน tt/sync.js แล้ว
 if (TT_ON) document.getElementById('ttLink').hidden = false;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], dlg = $('#dlg'), app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');

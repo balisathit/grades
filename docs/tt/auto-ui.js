@@ -65,7 +65,7 @@ su('apUse').onclick = apUse; su('apBack').onclick = () => { apOff(); renderAll()
 
 /* ---------- แบ่งครู: วิชาชั่วโมงเยอะ สอน 2–3 ท่าน ชื่อวิชาเดิม ---------- */
 const splitOf = m => subjectMapping.filter(x => x.classId === m.classId && x.subject === m.subject);
-function splitBtn(m) { const a = splitOf(m), h = a.reduce((s, x) => s + +x.hours, 0); return h < 2 ? '' : `<button type="button" class="sp-b" onclick="splitDlg('${m.id}')">${a.length > 1 ? 'แบ่งครูอยู่ ' + a.map(x => x.hours).join('+') : 'แบ่งครู'}</button>`; }
+function splitBtn(m) { const a = splitOf(m), h = a.reduce((s, x) => s + +x.hours, 0); return h < 2 ? '' : `<button type="button" class="sp-b${a.length > 1 ? ' on' : ''}" title="${a.length > 1 ? 'แบ่งครูสอนอยู่ ' + a.length + ' ท่าน กดเพื่อแก้' : 'แบ่งครูสอน 2 ท่าน'}" onclick="splitDlg('${m.id}')">${a.length > 1 ? a.map(x => x.hours).join('+') : 'แบ่ง'}</button>`; }
 function splitDlg(id) {
     const m = subjectMapping.find(x => x.id === id), a = splitOf(m), H = a.reduce((s, x) => s + +x.hours, 0); if (a.some(x => x.groupedWithClassId)) return showAlert('วิชานี้สอนรวมห้องอยู่\nเลือก “ไม่รวม” ในช่องรวมห้องก่อน แล้วจึงแบ่งครู');
     const rows = a.map(x => [x.id, x.teacherId, +x.hours]); while (rows.length < Math.min(3, H) && rows.length < (a.length > 1 ? a.length + 1 : 2)) rows.push(['', '', 0]); if (a.length === 1) { rows[1][2] = Math.floor(H / 2); rows[0][2] = H - rows[1][2]; }

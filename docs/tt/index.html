@@ -286,7 +286,8 @@ dialog.ap-w { width: min(960px, calc(100vw - 24px)); } .ap-g { display: grid; gr
 .ap-r { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid #edf1f6; flex-wrap: wrap; font-size: 14.5px; } .ap-r small { color: #54617a; } .ap-d { width: 38px; height: 31px; border-radius: 8px; border: 1.5px solid #dce8f7; background: #dce8f7; color: #173a69; font-weight: 600; font-size: 13.5px; cursor: pointer; margin-left: 4px; } .ap-d[aria-pressed=false] { background: #fff; border: 1.5px dashed #b6c3d4; color: #7b889d; text-decoration: line-through; }
 .ap-c { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .ap-wait { text-align: center; padding: 34px 10px; } .ap-wait .project-loading-spinner { margin: 0 auto 14px; } .ap-warn { background: #fff4dc; border: 1px solid #e3a72f; border-radius: 10px; padding: 9px 13px; font-size: 14px; margin-top: 12px; } .ap-list { max-height: 210px; overflow: auto; } .ap-bar .tt-b.p { border-color: #fff; }
 .schedule-block.ap-new { background: #fff7d6; border-left-color: #e3a72f; outline: 2px solid #e3a72f; outline-offset: -2px; } body.pv .highlight-related:not(.ap-new) { background: #eff6ff; border-left-color: var(--primary); box-shadow: none; } body.pv .tt-tabs, body.pv #ttSel { pointer-events: none; opacity: .45; }
-.sp-b { border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 4px 2px 0; } .sp-r { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-top: 8px; }
+.assignment-table { table-layout: fixed; min-width: 560px; } .assignment-table th, .assignment-table td { box-sizing: border-box; } .assignment-table th:nth-child(1) { width: 44px; } .assignment-table th:nth-child(2) { width: 140px; } .assignment-table th:nth-child(3) { width: 80px; } .assignment-table th:nth-child(4) { width: 48px; } .assignment-table th:nth-child(5) { width: 96px; } @media (max-width: 1450px) { .assignment-table th:nth-child(1) { width: 32px; } .assignment-table th:nth-child(2) { width: 118px; } .assignment-table th:nth-child(3) { width: 64px; } .assignment-table th:nth-child(4) { width: 40px; } .assignment-table th:nth-child(5) { width: 86px; } .assignment-table td { font-size: 14px; } .assignment-table select { padding: 4px 5px; } } .assignment-table th { padding: 9px 6px; } .assignment-table td { padding: 5px 6px; overflow-wrap: anywhere; } .assignment-table select { height: 36px; padding: 4px 8px; } .sp-c { display: flex; gap: 8px; } .sp-c select { flex: 1; min-width: 0; text-overflow: ellipsis; }
+.sp-b { flex: none; min-width: 52px; height: 36px; border: 1px solid #b6c3d4; border-radius: 8px; background: #fff; color: var(--primary); font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 8px; } .sp-b:hover { background: #eef3fa; } .sp-b.on { background: #dce8f7; border-color: var(--primary); } .sp-r { display: grid; grid-template-columns: 1fr 90px; gap: 10px; margin-top: 8px; }
 /* หน้าพิมพ์ */
 .pp { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 16px; }
 .pp-l { background: #fff; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; min-height: 0; } .pp-l input[type=search] { margin: 10px 0 6px; width: 100%; }
@@ -371,12 +372,12 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
                         <table class="assignment-table">
                             <thead>
                                 <tr>
-                                    <th width="7%">ลำดับ</th>
-                                    <th width="30%">ชื่อวิชา</th>
-                                    <th width="14%">รหัสวิชา</th>
-                                    <th width="10%">ชม.</th>
-                                    <th width="14%">รวมห้อง</th>
-                                    <th width="25%">กำหนดครู</th>
+                                    <th>ที่</th>
+                                    <th>ชื่อวิชา</th>
+                                    <th>รหัส</th>
+                                    <th>ชม.</th>
+                                    <th>รวมห้อง</th>
+                                    <th>กำหนดครู</th>
                                 </tr>
                             </thead>
                             <tbody id="teacherAssignmentList"></tbody>
@@ -455,11 +456,11 @@ body:not(.ro) .tt-sheet [data-e] { cursor: pointer; } body:not(.ro) .tt-sheet [d
 <div class="su-bar" id="suBar" role="status" hidden><span id="suMsg"></span><button class="tt-b" id="suDo"></button></div>
 <div class="su-bar ap-bar" id="apBar" role="status" hidden><span id="apMsg"></span><button class="tt-b p" id="apUse">ใช้แบบนี้</button><button class="tt-b" id="apBack">กลับไปเลือก</button></div>
 <div id="ttPrint"></div>
-<script src="timetable.js?v=2570-01-01l"></script>
-<script src="print.js?v=2570-01-01l"></script>
-<script src="auto.js?v=2570-01-01l"></script>
-<script src="setup.js?v=2570-01-01l"></script>
-<script src="auto-ui.js?v=2570-01-01l"></script>
-<script src="sync.js?v=2570-01-01l"></script>
+<script src="timetable.js?v=2570-01-01m"></script>
+<script src="print.js?v=2570-01-01m"></script>
+<script src="auto.js?v=2570-01-01m"></script>
+<script src="setup.js?v=2570-01-01m"></script>
+<script src="auto-ui.js?v=2570-01-01m"></script>
+<script src="sync.js?v=2570-01-01m"></script>
 </body>
 </html>

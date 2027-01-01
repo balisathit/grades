@@ -252,7 +252,7 @@ function renderTeacherAssignmentPanel() {
         const groupCandidates = s.teacherId
             ? subjectMapping.filter(m => m.id !== s.id && m.subject === s.subject && m.teacherId === s.teacherId)
             : [];
-        let groupOpts = `<option value="">-- ไม่รวม --</option>`;
+        let groupOpts = `<option value="">ไม่รวม</option>`;
         if (groupCandidates.length > 0) {
             groupCandidates.forEach(m => { groupOpts += `<option value="${m.classId}" ${(s.groupedWithClassId||'')=== m.classId?'selected':''}>${m.classId}</option>`; });
         } else {
@@ -266,7 +266,7 @@ function renderTeacherAssignmentPanel() {
             <td>${s.code || '-'}</td>
             <td style="text-align:center;">${s.hours}</td>
             <td><select onchange="setGroupedClass('${s.id}', this.value)" style="width:100%; border-color:${groupBorderColor};">${groupOpts}</select></td>
-            <td><select onchange="assignTeacherToSubject('${s.id}', this.value)" style="width:100%; border-color:${s.teacherId?'#10b981':'#cbd5e1'};">${teacherOpts}</select>${splitBtn(s)}</td>
+            <td><div class="sp-c"><select onchange="assignTeacherToSubject('${s.id}', this.value)" title="${s.teacherId || ''}" style="border-color:${s.teacherId?'#10b981':'#cbd5e1'};">${teacherOpts}</select>${splitBtn(s)}</div></td>
         </tr>`;
     });
 }
