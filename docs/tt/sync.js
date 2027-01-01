@@ -1,5 +1,5 @@
 // โหลด/บันทึกกับเซิร์ฟเวอร์ (apps-script/Timetable.gs) สิทธิ์ และการจัดการตารางแต่ละเทอม
-const TT_VER = '2570-01-01h';
+const TT_VER = '2570-01-01i';
 const TT_API = 'https://script.google.com/macros/s/AKfycbwfvIASShTBm-ON4K9LbuVMPZmVgSphL5teSqruUiHI-j64IsXrN1nC6iQpSshnyw34-Q/exec';   // ลิงก์ /exec ของ Timetable.gs
 const NFC_LOGIN = 'https://balisathit.github.io/nfc-attendance/?next=grades&p=tt';
 let RO = true, CUR = null, ME = null, LIST = [];
