@@ -43,7 +43,7 @@ const tvOff = d => { const x = tvDay(tvAdd(tvWeek(), d)); return x.d < 0 ? x.why
 function tvGrid(o) {
     const td = tvDay(tvNow().iso);
     const cur = td.d >= 0 ? tvCur(tvOn(o, td.d)) : null, P = periods.filter(p => !p.isBreak), brk = periods.find(p => p.isBreak).id;
-    return `<div style="overflow-x:auto"><table class="tv-g"><thead><tr><th></th>${periods.map(p => p.isBreak ? '<th class="bk"></th>' : `<th><b>คาบ ${p.id}</b><small>${p.time}</small></th>`).join('')}</tr></thead><tbody>${days.map((dn, d) => {
+    return `<div style="overflow-x:auto"><table class="tv-g"><thead><tr><th></th>${periods.map(p => p.isBreak ? '<th class="bk"></th>' : `<th><b>คาบ ${pNo(p.id)}</b><small>${p.time}</small></th>`).join('')}</tr></thead><tbody>${days.map((dn, d) => {
         const h = tvOff(d), now = td.d === d; let skip = 0;
         return `<tr class="${now ? 'now0' : h ? 'off' : ''}"><th class="d" scope="row">${dn}<small>${now ? (td.sat ? 'เรียนวันนี้ (ชดเชย)' : 'วันนี้') : h ? PE(h.includes('วันพระ') ? 'วันพระ เรียนเสาร์' : 'หยุด') : ''}</small></th>${periods.map(p => {
             if (p.id === brk) return d ? '' : `<td class="bk" rowspan="5">พักฉันเพล</td>`; if (skip) { skip--; return ''; } const x = o[d + '|' + p.id]; if (!x) return '<td></td>'; skip = x.l - 1;
@@ -53,7 +53,7 @@ function tvList(o) {
     const td = tvDay(tvNow().iso), nx = tvNext(tvNow().iso), d = TV.d >= 0 ? TV.d : td.d >= 0 ? td.d : nx ? nx.d : 0, now = d === td.d, L = tvOn(o, d), cur = now ? tvCur(L) : null, m = tvNow().min; let h = '', p = 1;
     while (p <= 8) {
         if (periods.find(x => x.id === p).isBreak) { h += `<div class="tv-l bk">${periods.find(x => x.id === p).time} พักฉันเพล</div>`; p++; continue; } const x = o[d + '|' + p]; if (!x) { h += `<div class="tv-l fr"><span>${tvHM(p, 0)}</span>ว่าง</div>`; p++; continue; }
-        const e = Math.min(8, p + x.l - 1), on = cur && cur.x.p === p; h += `<div class="tv-l ${on ? 'now' : now && tvT(e, 1) <= m ? 'past' : ''}"><span><b>${tvHM(p, 0)}</b>${tvHM(e, 1)}</span><div><b>${PE(x.n)}</b><small>${PE(x.w)} · คาบ ${p}${e > p ? '–' + e : ''}</small></div>${on ? `<em>${cur.on ? 'ตอนนี้' : 'คาบต่อไป'}</em>` : ''}</div>`; p = e + 1;
+        const e = Math.min(8, p + x.l - 1), on = cur && cur.x.p === p; h += `<div class="tv-l ${on ? 'now' : now && tvT(e, 1) <= m ? 'past' : ''}"><span><b>${tvHM(p, 0)}</b>${tvHM(e, 1)}</span><div><b>${PE(x.n)}</b><small>${PE(x.w)} · คาบ ${pNo(p)}${e > p ? '–' + pNo(e) : ''}</small></div>${on ? `<em>${cur.on ? 'ตอนนี้' : 'คาบต่อไป'}</em>` : ''}</div>`; p = e + 1;
     }
     const off = now ? '' : tvOff(d); if (off) h = `<p class="tv-mu" style="color:#a33c0b;font-weight:600;padding:4px 6px 8px">${tvDate(tvAdd(tvWeek(), d))} ${PE(off)}${off.includes('วันพระ') ? ' ไปเรียนวันเสาร์แทน' : ''}</p>` + h;
     return `<div class="tv-dy" role="group" aria-label="เลือกวัน">${days.map((n, i) => `<button type="button" data-d="${i}" aria-pressed="${i === d}" aria-label="วัน${n}${i === td.d ? ' วันนี้' : ''}">${['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.'][i]}${i === td.d ? '<i></i>' : ''}</button>`).join('')}</div>${h}`;

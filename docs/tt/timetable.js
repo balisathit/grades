@@ -12,6 +12,8 @@ const periods = [
     { id: 8, time: '15.00-15.50', isBreak: false }
 ];
 const BREAK_IDS = new Set(periods.filter(p => p.isBreak).map(p => p.id));
+/* เลขคาบที่โรงเรียนเรียก: ไม่นับพักเพล คาบแรกตอนบ่าย = คาบ 4 (ผู้ใช้กำหนด 2 ม.ค. 2570) · เปลี่ยนเฉพาะที่แสดง เลข id ในข้อมูลเหมือนเดิม */
+const pNo = id => +id - [...BREAK_IDS].filter(b => b < +id).length;
 const days = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'];
 
 let teacherList = [];
@@ -371,7 +373,7 @@ function buildGridHTML() {
     let html = '<div class="cell cell-header">วัน/คาบ</div>';
     periods.forEach(p => {
         if (p.isBreak) html += `<div class="cell cell-header break-col"><span class="break-text">${p.name}</span></div>`;
-        else html += `<div class="cell cell-header"><div>คาบ ${p.id}</div><small>${p.time}</small></div>`;
+        else html += `<div class="cell cell-header"><div>คาบ ${pNo(p.id)}</div><small>${p.time}</small></div>`;
     });
     days.forEach((day, dIndex) => {
         html += `<div class="cell cell-time">${day}</div>`;
